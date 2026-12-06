@@ -3,15 +3,19 @@ name: lease-push
 description: Execute one explicitly authorized, lease-protected branch update.
 ---
 
-1. Pin the checkout, remote, source SHA and exact authorized `refs/heads/` ref.
-   Verify the branch exists, is unprotected and is not the default. Use the
-   user's expected SHA or the recorded remote/ref SHA the rewrite was based
-   on, captured before rewriting or delegating conflicts. Ask for the SHA if
-   neither is trustworthy. Never use a fresh tip to fill or renew the lease.
-2. Require `codex-native: true` in the `sys_session_get_info` readiness map.
-   Reuse preflight, or use `command -v codex` only when the map is absent.
-3. Put `config.yaml` in a fresh workspace subdirectory. Call `sys_session_create`
-   once with `config_path`, `title` and a first `message` with the pinned inputs.
+1. Before recording the lease, rewriting or delegating conflicts, resolve
+   `git remote get-url --push --all <remote>` in the checkout. Require exactly
+   one endpoint for the authorized repository and pin its literal URL or
+   absolute path. Use that endpoint for the protection and ref checks and the
+   push. Before checks and dispatch, stop if a remote name or URL rewrite
+   (`insteadOf` or `pushInsteadOf`) would change the destination.
+   Verify the exact authorized `refs/heads/` ref exists, is unprotected and is
+   not the default. Record its tip only before rewrite or conflict work starts.
+   Use the user's expected SHA or that endpoint/ref record. Ask for it if
+   unknown. Never renew it.
+2. Use the roster's Codex readiness. Pin the source SHA. Put `config.yaml` in a
+   fresh workspace subdirectory. Call `sys_session_create` once with
+   `config_path`, `title` and a first `message` with the pinned inputs.
    Save any `conversation_id`. Remove the config only after the call returns.
 
    ```yaml
@@ -23,7 +27,7 @@ description: Execute one explicitly authorized, lease-protected branch update.
        harness: codex-native
    prompt: |
      Run only this command with the exact supplied values and shell-quote arguments:
-     git -C <checkout> push --no-follow-tags --recurse-submodules=no --force-with-lease=<target>:<expected-sha> -- <remote> <source-sha>:<target>
+     git -C <checkout> push --no-follow-tags --recurse-submodules=no --force-with-lease=<target>:<expected-sha> -- <endpoint> <source-sha>:<target>
      Report its result. Stop on rejection without retrying or refreshing the lease.
    os_env:
      type: caller_process
@@ -35,8 +39,5 @@ description: Execute one explicitly authorized, lease-protected branch update.
    This separate bundle lacks the stock guardrail inherited by named workers.
    Git enforces the lease. Scope is prompt-only. Server and root-session policies apply.
 
-4. Before yielding, set one 120-second `sys_timer_set` tagged with the pending
-   child ID. Read `sys_read_inbox` on wake and cancel on a confirmed result.
-   On expiry or missing output, check `sys_session_get_info(session_id=...)` and
-   `sys_session_get_history(conversation_id=...)` once for that child. Report
-   blockers or uncertainty. Never resend or replace under the same authorization.
+3. Collect the tracked result via `sys_read_inbox`. Use read-only child status
+   and history if unclear or missing. Report uncertainty without redispatching.

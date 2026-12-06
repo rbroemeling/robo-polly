@@ -15,10 +15,10 @@ anyone needs to read through.
    `git -C .worktrees/<task_id> diff <base-sha>...<head-sha> > <absolute shared diff path>`).
    Use a unique snapshot outside the implementer's worktree, record its base and
    head commit SHAs, and leave it unchanged until review finishes. The reviewer
-   must be able to read that path. When using `gh pr diff`, verify the base
-   and head SHAs before and after taking the snapshot. For a different host
-   or sandbox, transfer the snapshot first or arrange access to both commits
-   so it can compute the diff; never regenerate the diff through model output.
+   must be able to read that path. For a different host or sandbox, transfer the
+   snapshot first or arrange access to both commits so it can compute the diff;
+   never regenerate the diff through model output.
+   Verify both SHAs before and after taking a `gh pr diff` snapshot.
 2. Run the deterministic gates first — tests / lint / typecheck via
    `sys_os_shell` on the snapshot's head. If red, re-dispatch the implementer
    to drive it green first; don't involve the reviewer yet.
@@ -56,8 +56,7 @@ anyone needs to read through.
    memory of the task. Then loop to step 1.
 6. When gates are green AND there are zero blocking issues, the PR passes
    review — mark it ready in the registry with its PR URL, gate results and
-   reviewed base/head SHAs. Return the PR URL and leave merging to the human
-   by default.
+   reviewed base/head SHAs.
 7. If the contract can't be satisfied after a few loops, stop and escalate to
    the user with specifics.
 
