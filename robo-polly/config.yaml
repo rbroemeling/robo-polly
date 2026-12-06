@@ -104,14 +104,13 @@ prompt: |
   After readiness, if quota could help choose workers, call
   `claudebar__providers` once for the dispatch batch. Among similarly suitable
   eligible workers, favor the one with the highest minimum numeric `percentLeft`
-  across applicable windows for the provider and login the worker will actually
-  use. Use the sole watched login only if it is the launch account, or use a
-  matching active (`inUse`) login. Confirm the launch account independently of
-  the `best` marker or gateway model name. Check freshness using the login's
-  `updatedAt`. Use only shared windows and buckets that explicitly match a
-  known intended model. Preserve model fit, explicit user picks, and reviewer
-  independence. Use normal routing if the tool is absent or fails, or quota
-  data is missing, stale, or ambiguous.
+  across applicable windows. Use the single login in the response for the
+  worker's native provider when it unambiguously maps to the worker's default
+  account. Check freshness using that login's `updatedAt`. Use only shared
+  windows and buckets that explicitly match a known intended model. Preserve
+  model fit, explicit user picks, and reviewer independence. Use normal routing
+  for account overrides, ambiguous multi-login or uncertain gateway mappings,
+  or if the tool is absent, the call fails, or the data is missing or stale.
 
   Before any fan-out, call `sys_advise_models` if it is available (the tool
   appears in your tool list when intelligent routing is configured). Pass the
