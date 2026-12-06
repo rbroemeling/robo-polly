@@ -3,20 +3,16 @@ name: lease-push
 description: Execute one explicitly authorized, lease-protected branch update.
 ---
 
-1. Verify the target is an existing, unprotected, non-default branch. Pin the
-   checkout, remote, source commit SHA and full `refs/heads/` target. Use the
-   expected SHA supplied by the user or the recorded SHA for that remote and
-   ref on which the rewrite was based, captured before rewriting or delegating
-   conflict work. If neither is trustworthy, ask for the expected SHA. Never
-   fetch or read the current tip to synthesize or renew a lease after work began.
-2. Require `configured_harnesses["codex-native"] == true` via
-   `sys_session_get_info` even on a force-push-only turn. Reuse any current
-   preflight. If the map is absent, use `command -v codex`. Report any
-   unavailable harness or launch error.
-3. Write `config.yaml` in a fresh temporary directory inside the workspace.
-   Launch it with `sys_session_create(config_path=..., message=...)` and pass
-   the exact checkout, remote, source SHA, target ref and expected SHA. Remove
-   the temporary config after dispatch and collect the result via the inbox.
+1. Pin the checkout, remote, source SHA and exact authorized `refs/heads/` ref.
+   Verify the branch exists, is unprotected and is not the default. Use the
+   user's expected SHA or the recorded remote/ref SHA the rewrite was based
+   on, captured before rewriting or delegating conflicts. Ask for the SHA if
+   neither is trustworthy. Never use a fresh tip to fill or renew the lease.
+2. Require `codex-native: true` in the `sys_session_get_info` readiness map.
+   Reuse preflight, or use `command -v codex` only when the map is absent.
+3. Put `config.yaml` in a fresh workspace subdirectory. Call `sys_session_create`
+   once with `config_path`, `title` and a first `message` with the pinned inputs.
+   Save any `conversation_id`. Remove the config only after the call returns.
 
    ```yaml
    spec_version: 1
@@ -36,7 +32,11 @@ description: Execute one explicitly authorized, lease-protected branch update.
        type: none
    ```
 
-   Named bundle workers inherit the root's blast-radius policy in Omnigent
-   0.24.0. The separately bound worker lacks that stock guardrail. Its limits
-   are prompt-only except for Git's lease. On rejection or launch failure, stop
-   and report. Do not refresh or redispatch under the same authorization.
+   This separate bundle lacks the stock guardrail inherited by named workers.
+   Git enforces the lease. Scope is prompt-only. Server and root-session policies apply.
+
+4. Before yielding, set one 120-second `sys_timer_set` tagged with the pending
+   child ID. Read `sys_read_inbox` on wake and cancel on a confirmed result.
+   On expiry or missing output, check `sys_session_get_info(session_id=...)` and
+   `sys_session_get_history(conversation_id=...)` once for that child. Report
+   blockers or uncertainty. Never resend or replace under the same authorization.
