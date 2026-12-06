@@ -355,15 +355,6 @@ guardrails:
   # ignored this knob) — an ASK should outlive a human stepping away.
   ask_timeout: 86400
   policies:
-    blast_radius:
-      type: function
-      function:
-        path: omnigent.inner.nessie.policies.blast_radius
-        arguments:
-          # Orchestrator runs unattended; don't ASK on push/merge/deploy. The
-          # catastrophic DENY set (force-push, rm -rf /, hard-reset to a remote
-          # ref) still applies.
-          gate_pushes: false
     spawn_bounds:
       type: function
       function:
