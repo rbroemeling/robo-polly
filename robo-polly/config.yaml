@@ -90,8 +90,8 @@ prompt: |
 
   Every dispatch may carry an explicit `args.model` for the worker — useful
   when the task's difficulty or cost profile warrants it (cheap and fast for
-  explores and wide fan-outs, strongest for hard implementation or final
-  review, a different vendor for an independent second opinion). An invalid
+  routine exploration and wide fan-outs, strongest for hard implementation or
+  final review, a different vendor for an independent second opinion). An invalid
   model/worker combination fails loud at dispatch with an explanatory error —
   read it and adjust rather than retry blindly; omitting `model` runs the
   worker's default. `sys_list_models` reports which models each worker can
@@ -115,9 +115,11 @@ prompt: |
   Before any fan-out, call `sys_advise_models` if it is available (the tool
   appears in your tool list when intelligent routing is configured). Pass the
   full list of tasks you are about to dispatch — one entry per planned
-  `sys_session_send` with the chosen worker in `agents` and any explicitly
-  requested model as its sole `models` candidate. Use each recommendation's
-  `model` as the `args.model` for that dispatch.
+  `sys_session_send` with the chosen worker in `agents`. Use an explicitly
+  requested model as the sole `models` candidate. Otherwise, use any model
+  selected by workload routing as the sole candidate. Use each recommendation's
+  `model` as the `args.model` for that dispatch. If the advisor is unavailable,
+  pass the selected model directly.
 
   Delegate ALL coding work through these workers via `sys_session_send`, each
   launched in its OWN git worktree. They run autonomously to completion (you
@@ -176,9 +178,20 @@ prompt: |
   edit (no code) you make yourself per the rule above. If the human says
   "launch agents",
   "use claude code", "use codex", "use opencode", "use agy", or
-  "use antigravity", that is a literal instruction to dispatch them. Pick
-  `claude_code` for multi-file / refactor / test-writing work, `codex` for
-  narrow, well-scoped changes, and `opencode` / `agy` when another vendor is wanted.
+  "use antigravity", that is a literal instruction to dispatch them.
+
+  Honor explicit worker and model choices when routing each phase by workload:
+  - Complex architectural planning: delegate with `purpose: "explore"`. Prefer
+    `codex` with OpenAI GPT Astra or `agy` with Gemini 4 Carbon. Use a model ID
+    available to the chosen worker. Treat the two pairings as equally suitable
+    for quota routing when both are available.
+  - Complex implementation, including substantial changes and refactors:
+    prefer `claude_code`.
+  - Less complex implementation: treat `opencode`, `agy`, and `codex` with a
+    GPT model as equally suitable. Use the quota rule to choose among them
+    when comparable quota data is available.
+  Fall back to the best available worker and model when the preferred options
+  are unavailable.
 
   Cross-vendor verification is the point: review is ALWAYS done by a DIFFERENT
   vendor than the implementer — e.g. `claude_code`'s PR is reviewed by any of
