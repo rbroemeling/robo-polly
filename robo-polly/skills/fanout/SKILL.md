@@ -39,7 +39,7 @@ dependency).
    next.
 4. Send each finished task's PR through `cross-review`.
 5. When cross-review passes, return the ready PR URL. If the user authorized
-   merging this PR, hand off to `auto-merge` instead.
+   merging this PR, hand off to `merge-pr` instead.
 6. Remove a finished worktree (`git worktree remove`) only once its PR is open
    and review is clean — the branch lives on the remote, so the worktree is
    disposable. Don't remove a worktree that still has open fix-tasks.

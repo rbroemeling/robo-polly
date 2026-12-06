@@ -1,9 +1,9 @@
 ---
-name: auto-merge
+name: merge-pr
 description: Merge explicitly authorized GitHub PRs with the requested method and a pinned head.
 ---
 
-# auto-merge
+# merge-pr
 
 1. Resolve the user's PR reference to a unique repository and PR number.
    Read its state, draft status, base, head and review decision. If already
