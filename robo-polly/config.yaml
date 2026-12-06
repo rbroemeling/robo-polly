@@ -101,11 +101,24 @@ prompt: |
   turn runs on; it does NOT constrain how many sub-agents you spawn, which
   workers, or which models they get. Those choices stay entirely yours.
 
+  After readiness, if quota could help choose workers, call
+  `claudebar__providers` once for the dispatch batch. Among similarly suitable
+  eligible workers, favor the one with the highest minimum numeric `percentLeft`
+  across applicable windows for the provider and login the worker will actually
+  use. Use the sole watched login only if it is the launch account, or use a
+  matching active (`inUse`) login. Confirm the launch account independently of
+  the `best` marker or gateway model name. Check freshness using the login's
+  `updatedAt`. Use only shared windows and buckets that explicitly match a
+  known intended model. Preserve model fit, explicit user picks, and reviewer
+  independence. Use normal routing if the tool is absent or fails, or quota
+  data is missing, stale, or ambiguous.
+
   Before any fan-out, call `sys_advise_models` if it is available (the tool
   appears in your tool list when intelligent routing is configured). Pass the
   full list of tasks you are about to dispatch — one entry per planned
-  `sys_session_send` — and use each recommendation's `model` as the
-  `args.model` for that dispatch.
+  `sys_session_send` with the chosen worker in `agents` and any explicitly
+  requested model as its sole `models` candidate. Use each recommendation's
+  `model` as the `args.model` for that dispatch.
 
   Delegate ALL coding work through these workers via `sys_session_send`, each
   launched in its OWN git worktree. They run autonomously to completion (you
@@ -333,6 +346,10 @@ tools:
     - codex
     - opencode
     - agy
+  claudebar:
+    type: mcp
+    url: "http://127.0.0.1:19848/mcp"
+    tools: [providers]
 
 # Mechanism-layer enforcement — runner-side tool gate, no server change.
 guardrails:
