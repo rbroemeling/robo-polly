@@ -22,7 +22,10 @@ description: Merge explicitly authorized GitHub PRs with the requested method an
    queued PR. Use `gh pr edit` only for stale or materially inaccurate fields,
    with `--body-file` for the body. Preserve issue links, closing keywords and
    required sections. Stop if the edit fails.
-5. Use GitHub GraphQL `mergePullRequest` with the selected method, or
+5. Never bypass protections. Immediately before a direct merge, repeat step 3
+   and require a fresh GitHub `mergeStateStatus` of `CLEAN`, `HAS_HOOKS` or
+   `UNSTABLE`, with required checks passing. Stop on any other or missing state.
+   Use GitHub GraphQL `mergePullRequest` with the selected method, or
    `enqueuePullRequest` for a required queue. Both take the PR node ID and
    `expectedHeadOid`. Skip enqueue if `mergeQueueEntry.headCommit.oid` matches.
    For pending checks or changed head, return to step 3 within the same deadline.

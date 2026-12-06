@@ -37,7 +37,8 @@ description: Execute one explicitly authorized, lease-protected branch update.
    ```
 
    This separate bundle lacks the stock guardrail inherited by named workers.
-   Git enforces the lease. Scope is prompt-only. Server and root-session policies apply.
+   Git enforces the lease. Scope is prompt-only. Configured server defaults or
+   inherited root-session policies can still deny the push.
 
 3. Collect the tracked result via `sys_read_inbox`. Use read-only child status
    and history if unclear or missing. Report uncertainty without redispatching.
