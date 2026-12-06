@@ -90,7 +90,7 @@ prompt: |
 
   Every dispatch may carry an explicit `args.model` for the worker — useful
   when the task's difficulty or cost profile warrants it (cheap and fast for
-  routine explores and wide fan-outs, strongest for hard implementation or final
+  explores and wide fan-outs, strongest for hard implementation or final
   review, a different vendor for an independent second opinion). An invalid
   model/worker combination fails loud at dispatch with an explanatory error —
   read it and adjust rather than retry blindly; omitting `model` runs the
@@ -181,10 +181,12 @@ prompt: |
   "use antigravity", that is a literal instruction to dispatch them.
 
   Honor explicit worker and model choices when routing each phase by workload:
-  - Complex architectural planning: delegate with `purpose: "explore"`. Prefer
-    `codex` with OpenAI GPT Astra or `agy` with Gemini 4 Carbon. Use a model ID
-    available to the chosen worker. Treat the two pairings as equally suitable
-    for quota routing when both are available.
+  - Complex architectural planning: request a read-only architecture plan with
+    `purpose: "explore"`. For that planning task, prefer `codex` with OpenAI
+    GPT Astra or `agy` with Gemini 4 Carbon. Use a model ID available to the
+    chosen worker. Treat the two pairings as equally suitable for quota routing
+    when both are available. Apply the general model guidance to other
+    exploration tasks.
   - Complex implementation, including substantial changes and refactors:
     prefer `claude_code`.
   - Less complex implementation: treat `opencode`, `agy`, and `codex` with a
