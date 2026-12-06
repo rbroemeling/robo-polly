@@ -1,47 +1,44 @@
 ---
 name: auto-merge
-description: Merge a PR that passed cross-review once GitHub allows it, then confirm the merge.
+description: Merge explicitly authorized GitHub PRs with the requested method and a pinned head.
 ---
 
 # auto-merge
 
-Merge only PRs opened for the user's requested implementation tasks, or
-existing PRs the user explicitly included. Do not merge if the user asked you
-not to.
-
-1. Check that the PR's current head SHA is the one that passed `cross-review`.
-   If it changed, run `cross-review` again first.
-2. Choose the merge method to keep history clean, with logically coherent
-   commits. Never use a merge commit (`--merge`).
-   - A PR with exactly one commit: `--rebase`.
-   - A PR with several commits for one objective, including fixes and review
-     feedback for it: `--squash`, with `--subject` and `--body` concisely
-     summarizing the changed functionality, consistent with the PR title and
-     description.
-   - A PR with several objectives: `--rebase` or `--squash`, by judgment.
-
-   If the repository does not allow the chosen method, do not merge; report
-   that as the blocker.
-
-3. Before each merge attempt, check that the current title and description
-   clearly and concisely reflect the full PR diff. Use `gh pr edit` to update
-   only the fields that need it, with `--body-file` for a description edit.
-   Preserve issue links, closing keywords, and required template sections. Use
-   recorded validation results for any test claims. If an edit fails, report
-   the blocker and leave the PR open. Base any squash commit message on the
-   checked title and description.
-
-4. Merge with an explicit repository and the reviewed head pinned:
-   `gh pr merge <number> --repo <owner/repo> --rebase --match-head-commit <reviewed-head-sha>`
-   or
-   `gh pr merge <number> --repo <owner/repo> --squash --subject "<subject>" --body "<body>" --match-head-commit <reviewed-head-sha>`
-   Never use `--admin` or otherwise bypass required checks, approvals, or
-   branch protections. Do not use `--auto`. If required checks are pending,
-   use `wait-for-github` on the reviewed head. If it is still current and
-   checks pass on an open, non-draft PR, retry from step 3. If GitHub still
-   reports pending, await an event or timeout before retrying within the same
-   deadline. For an already merged PR, go to step 5. If the head changed on
-   an open, non-draft PR, go to step 1. Otherwise report the blocker.
-5. Confirm with `gh pr view <number> --repo <owner/repo> --json state,mergeCommit`
-   that the state is `MERGED`. Otherwise report the PR as not merged, with
-   GitHub's blocker.
+1. Resolve the user's PR reference to a unique repository and PR number.
+   Read its state, draft status, base, head and review decision. If already
+   merged, report the existing merge commit. For work in this RoboPolly
+   workflow, require passing `cross-review` for the current head. For other
+   existing PRs, pin the observed head and run any separately requested
+   review. No registry entry is needed on that route.
+2. Use the explicitly requested method. Check repository settings and base
+   branch rules, including linear history and ruleset-allowed methods. With
+   no explicit method, use an allowed configured default. Otherwise prefer
+   rebase for one or several distinct commits, squash for one objective
+   across several commits, or another allowed method, including merge commits.
+   A required queue uses `mergeQueue.configuration.mergeMethod`. Report an
+   unverifiable queue method or an unavailable explicit method (including
+   a queue mismatch) before making changes. If already queued on the pinned
+   head with the right method, proceed to confirmation.
+3. Respect GitHub's required approvals and checks. Report missing approvals,
+   closed or draft PRs, conflicts and failed required checks as blockers. Use
+   `wait-for-github` for pending required checks on the pinned head. On a
+   changed head, restart at step 1 if cross-review applies. Otherwise report
+   the change and stop. Recheck state, base branch, head and eligibility
+   before each write.
+4. Check the title and body against the pinned diff. Use `gh pr edit` only for
+   stale or materially inaccurate fields, with `--body-file` for a body edit.
+   Preserve accurate fields, issue links, closing keywords and required
+   template sections. Stop if an edit fails. Base a custom squash message on
+   the checked title and body.
+5. Via `gh api graphql`, use `mergePullRequest` with the selected method
+   (`MERGE`, `REBASE` or `SQUASH`) for a direct merge, or `enqueuePullRequest`
+   for a required queue. Pass the PR node ID and `expectedHeadOid` either
+   way. These mutations avoid the CLI's implicit auto-merge on queue branches.
+   Never bypass protections or request branch deletion. On a changed head
+   or pending checks, return to step 3 within the same deadline.
+6. Confirm `MERGED` and read the merge commit with
+   `gh pr view <number> --repo <owner/repo> --json state,mergeCommit`.
+   If queued, use `wait-for-github` for the merge, reporting a head change,
+   queue removal or deadline expiry with the current state. Report other
+   blockers without claiming success.

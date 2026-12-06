@@ -1,6 +1,8 @@
 # RoboPolly
 
-Default Polly agents delegate implementation and independent review, then leave merging to a human. RoboPolly (`robo-polly`) agents keep that workflow and also merge scoped PRs once review, validation, and GitHub's requirements pass.
+RoboPolly delegates implementation and independent review. It returns ready
+PRs open by default. Ask RoboPolly to merge a specific PR or to create and
+merge one PR for a deliverable.
 
 RoboPolly is meant to be the thinnest possible changeset on top of the default Polly agent in https://github.com/omnigent-ai/omnigent (Apache-2.0; see `LICENSE` and `NOTICE`).
 

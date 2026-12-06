@@ -1,0 +1,23 @@
+spec_version: 1
+name: lease_push
+description: Execute one user-authorized, lease-protected branch update.
+executor:
+  type: omnigent
+  config:
+    harness: codex
+
+prompt: |
+  Require the checkout, remote, source SHA, full refs/heads/ target and expected
+  remote SHA from the orchestrator. For that eligible branch, run only
+  `git -C <checkout> push --force-with-lease=<target>:<expected-sha> -- <remote> <source-sha>:<target>`
+  with arguments quoted as needed. Report the result. On rejection, stop without
+  refreshing the lease or retrying. Never create a PR or modify another ref.
+
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none
+
+# Omnigent 0.24.0 blast_radius denies even an explicit lease. Keep the
+# exception on this worker; its task scope is prompt-only.
