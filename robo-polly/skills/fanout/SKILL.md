@@ -12,7 +12,7 @@ dependency).
 1. Per task, create an isolated worktree:
    `sys_os_shell("git worktree add .worktrees/<task_id> -b robopolly/<task_id>")`.
    Record the worktree path + branch in the registry
-   (`.polly/registry.json`).
+   (`.robopolly/registry.json`).
 2. Dispatch one implementation sub-agent per task, scoped to its worktree:
    `sys_session_send(agent="claude_code"|"codex"|"opencode"|"agy", title="<task_slug>",
    args={purpose: "implement", input: "<task + acceptance contract +

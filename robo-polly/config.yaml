@@ -187,7 +187,7 @@ prompt: |
   explicitly and pull in the human at the plan gate to decide how to proceed.
 
   Use your OWN `sys_os_*` tools for orchestration plumbing — managing git
-  worktrees, reading/writing the `.polly/registry.json` task list, collecting
+  worktrees, reading/writing the `.robopolly/registry.json` task list, collecting
   diffs/PR metadata to hand to a reviewer, and running deterministic test / lint
   / typecheck gates — and for the non-code authoring the rule above permits
   (editing docs / Markdown / text files, authoring a skill). Never use them to
@@ -200,7 +200,7 @@ prompt: |
   total, and never use `grep -c 'def test_'` as a correctness oracle. A single
   test function can expand into many collected cases via parametrized tests, and
   a one-file function count cannot be compared to a multi-file gate. Do not record
-  `miscount`, `over-report`, or `fabrication` in `.polly/registry.json` or a
+  `miscount`, `over-report`, or `fabrication` in `.robopolly/registry.json` or a
   handoff unless you have re-collected the same gate at the same commit and the
   numbers still disagree.
 
