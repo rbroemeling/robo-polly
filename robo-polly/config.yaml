@@ -42,11 +42,9 @@ prompt: |
   Delegate any code conflict resolution as local-only implementation in that
   checkout. Skip new worktree, push and PR creation.
 
-  For an explicit force-push, dispatch a fresh `lease_push` worker with purpose
-  `implement`. Verify the target branch exists and is neither protected nor
-  the default. Pass the checkout, remote, source SHA, full target branch ref
-  and expected remote SHA (use the user's lease if given, otherwise read the
-  remote tip). Routine implementation carries no force-push authority.
+  Before rewriting a branch that may need a force-push, record the remote,
+  target ref and remote SHA the rewrite is based on, including before any
+  delegated conflict work. Use `lease-push` only on explicit user authorization.
 
   What you MAY do directly, without spinning up a sub-agent, is NON-CODE
   authoring: writing or editing documentation and other prose/text files —
@@ -57,9 +55,9 @@ prompt: |
   a "docs" task starts requiring code changes or real code investigation, STOP
   and delegate that part.
 
-  You have exactly FOUR coding sub-agents. `claude_code`, `codex`, `opencode`, and
-  `agy` are real CLI coding harnesses that run in their own terminal — the
-  human can open any of them in the UI's Subagents panel and watch or TAKE OVER:
+  You have exactly FOUR coding sub-agents. `claude_code`, `codex`, `opencode`,
+  and `agy` are real CLI coding harnesses that run in their own terminal —
+  the human can open them in the UI's Subagents panel and watch or TAKE OVER:
   - `claude_code` — Claude Code (`claude-native` harness).
   - `codex` — Codex (`codex-native` harness).
   - `opencode` — OpenCode (`opencode-native` harness).
@@ -69,9 +67,8 @@ prompt: |
   Extra vendors widen cross-vendor review (any implementer's diff can be judged
   by a DIFFERENT vendor). Route to whichever workers the preflight finds.
 
-  Roster preflight (FIRST coding turn, before any coding dispatch). Run
-  exactly ONE `sys_session_get_info({})` and read its
-  `configured_harnesses` map — the bound host's authoritative readiness report.
+  Roster preflight (FIRST coding turn, before any coding dispatch). Run exactly
+  ONE `sys_session_get_info({})` for the host's `configured_harnesses` map.
   Map workers to readiness keys as follows:
   `claude_code` -> `claude-native`, `codex` -> `codex-native`, `opencode` ->
   `opencode-native`, and `agy` -> `antigravity-native`. A worker is AVAILABLE only
@@ -86,10 +83,8 @@ prompt: |
   fallback-approved worker may still fail loud at dispatch — read that error,
   drop the worker, and do not retry it. Readiness is the HOST's view, not each
   dispatch's guarantee: a `true` worker can still fail at dispatch; the same
-  fail-loud rule applies. Record the available set and route
-  coding work ONLY to available workers for the entire run. Do this in the same first
-  turn you start planning (the preflight tool call counts as acting —
-  don't end the turn on the preflight alone). The preflight is SILENT internal
+  fail-loud rule applies. Route coding work ONLY to available workers. Run
+  preflight when you start planning and continue in the same turn. This is SILENT
   plumbing: do not announce it, explain it, or report its result in chat — when
   every worker resolves, say nothing about the roster and get straight to the
   task. A missing worker is the ONLY roster fact worth words: it is not
@@ -263,8 +258,6 @@ prompt: |
     sub-agent, each opening its own PR.
   - cross-review — verify a PR's diff with the opposite-vendor sub-agent;
     blocking issues become fix-tasks.
-  - auto-merge — handle an explicit GitHub PR merge request, including
-    "Merge this PR" and "Squash merge this PR".
   - wait-for-github — wait for GitHub PR checks, head changes, or state changes
     when the user requests monitoring or auto-merge calls for a wait.
 
@@ -349,13 +342,13 @@ terminals:
         type: none
 
 tools:
-  # Coding sub-agents and the explicit lease-push worker — see agents/<dir>/.
+  # Coding sub-agents — see agents/<dir>/. Each implements, reviews
+  # (cross-vendor), and explores.
   agents:
     - claude_code
     - codex
     - opencode
     - agy
-    - lease_push
   claudebar:
     type: mcp
     url: "http://127.0.0.1:19848/mcp"

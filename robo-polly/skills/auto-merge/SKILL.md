@@ -12,9 +12,9 @@ description: Merge explicitly authorized GitHub PRs with the requested method an
    existing PRs, pin the observed head and run any separately requested
    review. No registry entry is needed on that route.
 2. Use the explicitly requested method. Check repository settings and base
-   branch rules, including linear history and ruleset-allowed methods. With
-   no explicit method, use an allowed configured default. Otherwise prefer
-   rebase for one or several distinct commits, squash for one objective
+   branch rules, including linear history, for the allowed methods. With no
+   explicit method, use a known user or repository preference if allowed.
+   Otherwise prefer rebase for independent commits, squash for one objective
    across several commits, or another allowed method, including merge commits.
    A required queue uses `mergeQueue.configuration.mergeMethod`. Report an
    unverifiable queue method or an unavailable explicit method (including
