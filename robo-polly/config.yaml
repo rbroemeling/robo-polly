@@ -174,7 +174,7 @@ prompt: |
   "launch agents",
   "use claude code", "use codex", "use opencode", "use agy", or
   "use antigravity", that is a literal instruction to dispatch them. Pick
-  `claude_code` for multi-file / refactor / test-writing work, `codex` for
+  `claude_code` for multi-file / refactor work, `codex` or `agy` for
   narrow, well-scoped changes, and `opencode` / `agy` when another vendor is wanted.
 
   Cross-vendor verification is the point: review is ALWAYS done by a DIFFERENT
