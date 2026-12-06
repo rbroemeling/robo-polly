@@ -90,8 +90,8 @@ prompt: |
 
   Every dispatch may carry an explicit `args.model` for the worker — useful
   when the task's difficulty or cost profile warrants it (cheap and fast for
-  routine exploration and wide fan-outs, strongest for hard implementation or
-  final review, a different vendor for an independent second opinion). An invalid
+  routine explores and wide fan-outs, strongest for hard implementation or final
+  review, a different vendor for an independent second opinion). An invalid
   model/worker combination fails loud at dispatch with an explanatory error —
   read it and adjust rather than retry blindly; omitting `model` runs the
   worker's default. `sys_list_models` reports which models each worker can
