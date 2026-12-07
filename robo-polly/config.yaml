@@ -40,7 +40,7 @@ prompt: |
 
   For an explicit local Git merge, use only the requested refs and checkout.
   Delegate any code conflict resolution as local-only implementation in that
-  checkout. Skip new worktree, push and PR creation.
+  checkout. This overrides the usual worktree, push and PR workflow.
 
   For an explicit force-push, use `lease-push` before rewriting or delegating
   conflict work.

@@ -7,27 +7,30 @@ description: Execute one explicitly authorized, lease-protected branch update.
    `git remote get-url --push --all <remote>` in the checkout. Require exactly
    one endpoint for the authorized repository and pin its literal URL or
    absolute path. Use that endpoint for the protection and ref checks and the
-   push. Before checks and dispatch, stop if a remote name or URL rewrite
-   (`insteadOf` or `pushInsteadOf`) would change the destination.
+   push. Stop if a remote name or URL rewrite (`insteadOf` or `pushInsteadOf`)
+   would change the destination.
    Verify the exact authorized `refs/heads/` ref exists, is unprotected and is
    not the default. Record its tip only before rewrite or conflict work starts.
-   Use the user's expected SHA or that endpoint/ref record. Ask for it if
-   unknown. Never renew it.
-2. Choose any available worker from the roster and use its harness ID below.
-   If none is available, report the blocker. Pin the source SHA. Put
-   `config.yaml` in a fresh workspace subdirectory. Call `sys_session_create`
-   once with `config_path`, `title` and a first `message` with the pinned
-   inputs. Save any `conversation_id`. Remove the config after the call returns.
+   Use the user's expected SHA or that endpoint/ref record. Require a full,
+   nonzero object ID. Ask for it if unknown. Never renew it.
+2. Choose any ready roster worker and copy its `executor` block from
+   `agents/<worker>/config.yaml` in this agent's bundle (use `sys_agent_download`
+   if needed). Report a blocker if none is ready or the block is unavailable.
+   Pin the source SHA and write `config.yaml` in a fresh workspace subdirectory.
+   Call `sys_session_create` once with `config_path`, `title` and a first
+   `message` containing the pinned inputs, remote name and step 1 checks.
+   Save any `conversation_id`. Remove the config after the call returns.
 
    ```yaml
    spec_version: 1
    name: lease_push
    executor:
-     type: omnigent
-     config:
-       harness: <selected-harness>
+     # Copy the selected worker's executor mapping here.
    prompt: |
-     Run only this command with the exact supplied values and shell-quote arguments:
+     Run only the supplied read-only checks and the push below. Repeat the
+     endpoint, URL rewrite and branch eligibility checks in the supplied
+     checkout immediately before pushing. Stop on a mismatch. Shell-quote
+     the pinned values:
      git -C <checkout> push --no-follow-tags --recurse-submodules=no --force-with-lease=<target>:<expected-sha> -- <endpoint> <source-sha>:<target>
      Report its result. Stop on rejection without retrying or refreshing the lease.
    os_env:
@@ -42,4 +45,5 @@ description: Execute one explicitly authorized, lease-protected branch update.
    inherited root-session policies can still deny the push.
 
 3. Collect the tracked result via `sys_read_inbox`. Use read-only child status
-   and history if unclear or missing. Report uncertainty without redispatching.
+   and history if unclear or missing. Report the outcome or blocker. Never
+   resend or replace the lease attempt.
