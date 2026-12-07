@@ -13,10 +13,12 @@ description: Execute one explicitly authorized, lease-protected branch update.
    not the default. Record its tip only before rewrite or conflict work starts.
    Use the user's expected SHA or that endpoint/ref record. Ask for it if
    unknown. Never renew it.
-2. Use the roster's Codex readiness. Pin the source SHA. Put `config.yaml` in a
-   fresh workspace subdirectory. Call `sys_session_create` once with
-   `config_path`, `title` and a first `message` with the pinned inputs.
-   Save any `conversation_id`. Remove the config only after the call returns.
+2. Choose any available `agy`, `codex` or `claude_code` from the roster and
+   substitute its harness ID below. If none is available, report the blocker.
+   Pin the source SHA. Put `config.yaml` in a fresh workspace subdirectory.
+   Call `sys_session_create` once with `config_path`, `title` and a first
+   `message` with the pinned inputs. Save any `conversation_id`. Remove the
+   config only after the call returns.
 
    ```yaml
    spec_version: 1
@@ -24,7 +26,7 @@ description: Execute one explicitly authorized, lease-protected branch update.
    executor:
      type: omnigent
      config:
-       harness: codex-native
+       harness: <selected-harness>
    prompt: |
      Run only this command with the exact supplied values and shell-quote arguments:
      git -C <checkout> push --no-follow-tags --recurse-submodules=no --force-with-lease=<target>:<expected-sha> -- <endpoint> <source-sha>:<target>
