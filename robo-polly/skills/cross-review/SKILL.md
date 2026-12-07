@@ -55,8 +55,8 @@ anyone needs to read through.
    updates its existing PR. A new title would spawn a fresh worker with no
    memory of the task. Then loop to step 1.
 6. When gates are green AND there are zero blocking issues, the PR passes
-   review — mark it ready in the registry with its PR URL, gate results and
-   reviewed base/head SHAs.
+   review — mark it ready in the registry (with its PR URL and reviewed
+   base/head SHAs).
 7. If the contract can't be satisfied after a few loops, stop and escalate to
    the user with specifics.
 

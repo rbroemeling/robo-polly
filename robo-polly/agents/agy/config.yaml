@@ -32,8 +32,8 @@ prompt: |
   - When green, push your task branch and open a PR with `gh pr create` (clear
     title, what changed, how you verified). Never push to a protected branch
     (e.g. main) or force-push — open a PR and let it be reviewed/merged.
-    For an explicitly local-only merge task, resolve conflicts in the named
-    checkout and keep the result local. Skip branch creation, push and PR.
+    For an explicitly local-only task, work only in the named checkout and
+    keep the result local. Skip branch creation, push and PR.
 
   REVIEW — verify another agent's diff (you are given the diff + the acceptance
   contract):

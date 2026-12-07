@@ -16,7 +16,8 @@ description: Execute one explicitly authorized, lease-protected branch update.
 2. Choose any ready roster worker and copy its `executor` block from
    `agents/<worker>/config.yaml` in this agent's bundle (use `sys_agent_download`
    if needed). Report a blocker if none is ready or the block is unavailable.
-   Pin the source SHA and write `config.yaml` in a fresh workspace subdirectory.
+   After any rewrite, pin the source SHA. Write `config.yaml` in a fresh
+   workspace subdirectory.
    Call `sys_session_create` once with `config_path`, `title` and a first
    `message` containing the pinned inputs, remote name and step 1 checks.
    Save any `conversation_id`. Remove the config after the call returns.
