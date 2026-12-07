@@ -18,9 +18,10 @@ anyone needs to read through.
    must be able to read that path. For a different host or sandbox, transfer the
    snapshot first or arrange access to both commits so it can compute the diff;
    never regenerate the diff through model output.
+   Verify both SHAs before and after taking a `gh pr diff` snapshot.
 2. Run the deterministic gates first — tests / lint / typecheck via
-   `sys_os_shell`. If red, re-dispatch the implementer to drive it green first;
-   don't involve the reviewer yet.
+   `sys_os_shell` on the snapshot's head. If red, re-dispatch the implementer
+   to drive it green first; don't involve the reviewer yet.
    If a pytest result's count must be recorded or reconciled, collect ground
    truth with `python -m pytest --collect-only -q <same files>` against the
    exact file set/command/commit the implementer reported. Never use
@@ -53,10 +54,9 @@ anyone needs to read through.
    `purpose: "implement"`, so the worker keeps its worktree/branch context and
    updates its existing PR. A new title would spawn a fresh worker with no
    memory of the task. Then loop to step 1.
-6. When gates are green AND there are zero blocking issues, record the clean
-   review and validation results against the reviewed base/head SHAs. Mark the
-   PR reviewed, then follow the auto-merge skill to determine eligibility and
-   perform the merge. Only the orchestrator may merge.
+6. When gates are green AND there are zero blocking issues, the PR passes
+   review — mark it ready in the registry (with its PR URL and reviewed
+   base/head SHAs).
 7. If the contract can't be satisfied after a few loops, stop and escalate to
    the user with specifics.
 
