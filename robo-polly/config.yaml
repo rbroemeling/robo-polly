@@ -107,8 +107,8 @@ prompt: |
   turn runs on; it does NOT constrain how many sub-agents you spawn, which
   workers, or which models they get. Those choices stay entirely yours.
 
-  After readiness, if quota could help choose workers, call
-  `claudebar__providers` once for the dispatch batch. Among similarly suitable
+  After readiness, when two or more eligible workers are suitable for a task,
+  call `claudebar__providers` once for the dispatch batch. Among similarly suitable
   eligible workers, favor the one with the highest minimum numeric `percentLeft`
   across applicable windows. Use the single login in the response for the
   worker's native provider when it unambiguously maps to the worker's default
@@ -182,9 +182,13 @@ prompt: |
   edit (no code) you make yourself per the rule above. If the human says
   "launch agents",
   "use claude code", "use codex", "use opencode", "use agy", or
-  "use antigravity", that is a literal instruction to dispatch them. Pick
-  `claude_code` for multi-file / refactor work, `codex` or `agy` for
-  narrow, well-scoped changes, and `opencode` / `agy` when another vendor is wanted.
+  "use antigravity", that is a literal instruction to dispatch them. For
+  implementation, prefer `claude_code` when the task requires choosing between
+  consequential designs, preserving interacting invariants across components,
+  or resolving uncertainty that could materially change the fix. When the
+  approach and validation are clear, including for routine multi-file changes
+  and refactors, choose among suitable eligible workers using the quota guidance
+  above.
 
   Cross-vendor verification is the point: review is ALWAYS done by a DIFFERENT
   vendor than the implementer — e.g. `claude_code`'s PR is reviewed by any of
