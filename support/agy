@@ -1,0 +1,106 @@
+#!/opt/homebrew/bin/python3 -IS
+"""Trust linked worktrees of trusted repositories in Omnigent agy sessions.
+
+Usage: put this directory first on the Omnigent runner's PATH only:
+
+    PATH="/path/to/robo-polly/support:$PATH" <command that starts the runner>
+
+The main checkout itself must be listed in trustedWorkspaces in
+~/.gemini/antigravity-cli/settings.json; a trusted parent directory is not enough.
+All other launches reach ~/.local/bin/agy unchanged.
+"""
+# The shebang is absolute because /usr/bin/python3 leaks SDKROOT and CPATH into agy, and
+# a version-manager shim reads configuration from the untrusted cwd.
+
+import json
+import os
+import pwd
+import re
+import signal
+import stat
+import sys
+from pathlib import Path
+
+HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
+AGY = HOME / ".local/bin/agy"
+SETTINGS = "antigravity-cli/settings.json"
+RUNNER_ARGS = re.compile(
+    rf"--gemini_dir=(?P<gemini>(?P<bridge>{re.escape(str(HOME))}/\.omnigent/antigravity-native"
+    r"/[0-9a-f]{32})/agy-home/\.gemini)\n"
+    r"--csrf_token=[\w-]+\n"
+    r"--log-file=(?P=bridge)/agy-[0-9a-f]{32}\.log",
+    re.ASCII,
+)
+
+
+def is_physical(path):
+    return os.path.isabs(path) and os.path.realpath(path) == str(path)
+
+
+def read_git_path(path, prefix=""):
+    """Resolve the path in a Git link file, rejecting links and other users' files."""
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with open(fd, encoding="utf-8") as file:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
+            raise ValueError(f"untrusted Git link file: {path}")
+        text = file.read()
+    if not text.startswith(prefix):
+        raise ValueError(f"malformed Git link file: {path}")
+    target = text[len(prefix) :].removesuffix("\n")
+    return os.path.normpath(os.path.join(os.path.dirname(path), target))
+
+
+def trusted_workspaces(path):
+    entries = json.loads(path.read_text(encoding="utf-8")).get("trustedWorkspaces", [])
+    if not isinstance(entries, list) or not all(
+        isinstance(entry, str) for entry in entries
+    ):
+        raise ValueError(f"malformed trustedWorkspaces: {path}")
+    return entries
+
+
+def is_registered_worktree(cwd, main):
+    common = os.path.join(main, ".git")
+    admin = read_git_path(os.path.join(cwd, ".git"), "gitdir: ")
+    return (
+        is_physical(main)
+        and is_physical(admin)
+        and os.path.dirname(admin) == os.path.join(common, "worktrees")
+        and read_git_path(os.path.join(admin, "gitdir")) == os.path.join(cwd, ".git")
+        and read_git_path(os.path.join(admin, "commondir")) == common
+    )
+
+
+def session_args(args):
+    launch = RUNNER_ARGS.fullmatch("\n".join(args[:3]))
+    if not launch or any(re.match(r"--?settings(=|$)", arg) for arg in args):
+        return args
+    try:
+        cwd = os.getcwd()
+        gemini = Path(launch["gemini"])
+        if not is_physical(cwd) or not is_physical(gemini):
+            return args
+        # --settings replaces the whole list, so carry the session's entries over.
+        entries = trusted_workspaces(gemini / SETTINGS)
+        mains = trusted_workspaces(HOME / ".gemini" / SETTINGS)
+        if cwd in entries or not any(
+            is_registered_worktree(cwd, main) for main in mains
+        ):
+            return args
+        settings = json.dumps(
+            {"trustedWorkspaces": [*entries, cwd]}, ensure_ascii=False
+        )
+        settings.encode()
+    except (AttributeError, OSError, RecursionError, ValueError):
+        return args
+    return [*args[:3], f"--settings={settings}", *args[3:]]
+
+
+if os.path.realpath(__file__) == os.path.realpath(AGY):
+    sys.exit(f"{AGY} must be the real agy, not this wrapper")
+args = session_args(sys.argv[1:])
+# Python ignores these at startup, and ignored signals stay ignored across exec.
+for name in ("SIGPIPE", "SIGXFSZ"):
+    signal.signal(getattr(signal, name), signal.SIG_DFL)
+os.execv(AGY, [str(AGY), *args])
