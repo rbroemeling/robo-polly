@@ -12,6 +12,7 @@ All other launches reach ~/.local/bin/agy unchanged.
 # The shebang is absolute because /usr/bin/python3 leaks SDKROOT and CPATH into agy, and
 # a version-manager shim reads configuration from the untrusted cwd.
 
+import errno
 import json
 import os
 import pwd
@@ -24,31 +25,28 @@ from pathlib import Path
 HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
 AGY = HOME / ".local/bin/agy"
 SETTINGS = "antigravity-cli/settings.json"
-RUNNER_ARGS = re.compile(
-    rf"--gemini_dir=(?P<gemini>(?P<bridge>{re.escape(str(HOME))}/\.omnigent/antigravity-native"
-    r"/[0-9a-f]{32})/agy-home/\.gemini)\n"
-    r"--csrf_token=[\w-]+\n"
-    r"--log-file=(?P=bridge)/agy-[0-9a-f]{32}\.log",
-    re.ASCII,
+GEMINI_ARG = re.compile(
+    rf"--gemini_dir=({re.escape(str(HOME))}/\.omnigent/antigravity-native/[0-9a-f]{{32}}"
+    r"/agy-home/\.gemini)"
 )
+# The runner's token is secrets.token_urlsafe(32), which is always 43 characters.
+CSRF_ARG = re.compile(r"--csrf_token=[A-Za-z0-9_-]{43}")
+LOG_ARG = re.compile(r"--log-file=(.+)/agy-[0-9a-f]{32}\.log")
+CONFLICTING_ARG = re.compile(r"--?(?:gemini_dir|csrf_token|log-file|settings)(?:=|\Z)")
 
 
 def is_physical(path):
     return os.path.isabs(path) and os.path.realpath(path) == str(path)
 
 
-def read_git_path(path, prefix=""):
-    """Resolve the path in a Git link file, rejecting links and other users' files."""
+def read_git_link(path):
+    """Read a Git link file, rejecting symlinks and other users' files."""
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    with open(fd, encoding="utf-8") as file:
+    with open(fd, encoding="utf-8", newline="") as file:
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
             raise ValueError(f"untrusted Git link file: {path}")
-        text = file.read()
-    if not text.startswith(prefix):
-        raise ValueError(f"malformed Git link file: {path}")
-    target = text[len(prefix) :].removesuffix("\n")
-    return os.path.normpath(os.path.join(os.path.dirname(path), target))
+        return file.read().removesuffix("\n")
 
 
 def trusted_workspaces(path):
@@ -61,24 +59,38 @@ def trusted_workspaces(path):
 
 
 def is_registered_worktree(cwd, main):
-    common = os.path.join(main, ".git")
-    admin = read_git_path(os.path.join(cwd, ".git"), "gitdir: ")
+    link = os.path.join(cwd, ".git")
+    pointer = read_git_link(link)
+    admin = pointer.removeprefix("gitdir: ")
+    # Compare pointers as written: normalizing them could hide symlinks or missing parents.
     return (
-        is_physical(main)
+        pointer != admin
+        and is_physical(main)
         and is_physical(admin)
-        and os.path.dirname(admin) == os.path.join(common, "worktrees")
-        and read_git_path(os.path.join(admin, "gitdir")) == os.path.join(cwd, ".git")
-        and read_git_path(os.path.join(admin, "commondir")) == common
+        and os.path.dirname(admin) == os.path.join(main, ".git", "worktrees")
+        and read_git_link(os.path.join(admin, "gitdir")) == link
+        and read_git_link(os.path.join(admin, "commondir")) == "../.."
     )
 
 
+def runner_gemini_dir(args):
+    """Return the session's Gemini directory if the Omnigent runner built these args."""
+    if len(args) < 3 or any(CONFLICTING_ARG.match(arg) for arg in args[3:]):
+        return None
+    gemini = GEMINI_ARG.fullmatch(args[0])
+    log = LOG_ARG.fullmatch(args[2])
+    if not gemini or not CSRF_ARG.fullmatch(args[1]) or not log:
+        return None
+    path = Path(gemini[1])
+    return path if log[1] == str(path.parent.parent) else None
+
+
 def session_args(args):
-    launch = RUNNER_ARGS.fullmatch("\n".join(args[:3]))
-    if not launch or any(re.match(r"--?settings(=|$)", arg) for arg in args):
+    gemini = runner_gemini_dir(args)
+    if gemini is None:
         return args
     try:
         cwd = os.getcwd()
-        gemini = Path(launch["gemini"])
         if not is_physical(cwd) or not is_physical(gemini):
             return args
         # --settings replaces the whole list, so carry the session's entries over.
@@ -99,8 +111,14 @@ def session_args(args):
 
 if os.path.realpath(__file__) == os.path.realpath(AGY):
     sys.exit(f"{AGY} must be the real agy, not this wrapper")
-args = session_args(sys.argv[1:])
 # Python ignores these at startup, and ignored signals stay ignored across exec.
 for name in ("SIGPIPE", "SIGXFSZ"):
     signal.signal(getattr(signal, name), signal.SIG_DFL)
-os.execv(AGY, [str(AGY), *args])
+args = sys.argv[1:]
+try:
+    os.execv(AGY, [str(AGY), *session_args(args)])
+except OSError as error:
+    # The added settings can push a launch that would otherwise fit past the size limit.
+    if error.errno != errno.E2BIG:
+        raise
+    os.execv(AGY, [str(AGY), *args])
