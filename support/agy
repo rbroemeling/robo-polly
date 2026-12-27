@@ -1,0 +1,171 @@
+#!/opt/homebrew/bin/python3 -IS
+"""Trust linked worktrees of trusted repositories in Omnigent agy sessions.
+
+Usage: put this directory first on the Omnigent runner's PATH only:
+
+    PATH="/path/to/robo-polly/support:$PATH" <command that starts the runner>
+
+The main checkout itself must be listed in trustedWorkspaces in
+~/.gemini/antigravity-cli/settings.json; a trusted parent directory is not enough.
+All other launches reach ~/.local/bin/agy unchanged.
+"""
+# The shebang is absolute because /usr/bin/python3 leaks SDKROOT and CPATH into agy, and
+# a version-manager shim reads configuration from the untrusted cwd.
+
+import errno
+import json
+import os
+import pwd
+import re
+import signal
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
+AGY = HOME / ".local/bin/agy"
+SETTINGS = "antigravity-cli/settings.json"
+GEMINI_ARG = re.compile(
+    rf"--gemini_dir=({re.escape(str(HOME))}/\.omnigent/antigravity-native/[0-9a-f]{{32}}"
+    r"/agy-home/\.gemini)"
+)
+# The runner's token is secrets.token_urlsafe(32), which is always 43 characters.
+CSRF_ARG = re.compile(r"--csrf_token=[A-Za-z0-9_-]{43}")
+LOG_ARG = re.compile(r"--log-file=(.+)/agy-[0-9a-f]{32}\.log")
+CONFLICTING_ARG = re.compile(r"--?(?:gemini_dir|csrf_token|log-file|settings)(?:=|\Z)")
+
+
+def is_physical(path):
+    return os.path.isabs(path) and os.path.realpath(path) == str(path)
+
+
+def read_git_link(path):
+    """Read a Git link file, rejecting symlinks and other users' files."""
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with open(fd, encoding="utf-8", newline="") as file:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
+            raise ValueError(f"untrusted Git link file: {path}")
+        return file.read().removesuffix("\n")
+
+
+def trusted_workspaces(path):
+    entries = json.loads(path.read_text(encoding="utf-8")).get("trustedWorkspaces", [])
+    if not isinstance(entries, list) or not all(
+        isinstance(entry, str) for entry in entries
+    ):
+        raise ValueError(f"malformed trustedWorkspaces: {path}")
+    return entries
+
+
+def run_git(git_dir, *args):
+    # An explicit --git-dir stops Git from discovering a repository in a parent directory,
+    # and the fresh environment drops GIT_* and DEVELOPER_DIR overrides.
+    return subprocess.run(
+        ["/usr/bin/git", f"--git-dir={git_dir}", *args],
+        cwd="/",
+        env={
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_NO_LAZY_FETCH": "1",
+        },
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        encoding="utf-8",
+        timeout=10,
+        check=True,
+    ).stdout
+
+
+def git_recognizes_worktree(cwd, main, admin):
+    listing = run_git(f"{main}/.git", "worktree", "list", "--porcelain", "-z")
+    records = [record.split("\0") for record in listing.split("\0\0")]
+    linked = [record for record in records[1:] if record[0] == f"worktree {cwd}"]
+    if (
+        records[0][0] != f"worktree {main}"
+        or "bare" in records[0]
+        or len(linked) != 1
+        or not linked[0][1].startswith("HEAD ")
+        or any(field.startswith("prunable") for field in linked[0])
+    ):
+        return False
+    # Check the listed object ID: Git resolves the name HEAD to other refs if it is unborn.
+    commit = linked[0][1].removeprefix("HEAD ")
+    run_git(admin, "cat-file", "-e", f"{commit}^{{commit}}")
+    return True
+
+
+def is_registered_worktree(cwd, main):
+    link = os.path.join(cwd, ".git")
+    pointer = read_git_link(link)
+    admin = pointer.removeprefix("gitdir: ")
+    # Compare pointers as written: normalizing them could hide symlinks or missing parents.
+    return (
+        pointer != admin
+        and is_physical(main)
+        and is_physical(admin)
+        and os.path.dirname(admin) == os.path.join(main, ".git", "worktrees")
+        and read_git_link(os.path.join(admin, "gitdir")) == link
+        and read_git_link(os.path.join(admin, "commondir")) == "../.."
+        and git_recognizes_worktree(cwd, main, admin)
+    )
+
+
+def runner_gemini_dir(args):
+    """Return the session's Gemini directory if the Omnigent runner built these args."""
+    if len(args) < 3 or any(CONFLICTING_ARG.match(arg) for arg in args[3:]):
+        return None
+    gemini = GEMINI_ARG.fullmatch(args[0])
+    log = LOG_ARG.fullmatch(args[2])
+    if not gemini or not CSRF_ARG.fullmatch(args[1]) or not log:
+        return None
+    path = Path(gemini[1])
+    return path if log[1] == str(path.parent.parent) else None
+
+
+def session_args(args):
+    gemini = runner_gemini_dir(args)
+    if gemini is None:
+        return args
+    try:
+        cwd = os.getcwd()
+        if not is_physical(cwd) or not is_physical(gemini):
+            return args
+        # --settings replaces the whole list, so carry the session's entries over.
+        entries = trusted_workspaces(gemini / SETTINGS)
+        mains = trusted_workspaces(HOME / ".gemini" / SETTINGS)
+        if cwd in entries or not any(
+            is_registered_worktree(cwd, main) for main in mains
+        ):
+            return args
+        settings = json.dumps(
+            {"trustedWorkspaces": [*entries, cwd]}, ensure_ascii=False
+        )
+        settings.encode()
+    except (
+        AttributeError,
+        LookupError,
+        OSError,
+        RecursionError,
+        ValueError,
+        subprocess.SubprocessError,
+    ):
+        return args
+    return [*args[:3], f"--settings={settings}", *args[3:]]
+
+
+if os.path.realpath(__file__) == os.path.realpath(AGY):
+    sys.exit(f"{AGY} must be the real agy, not this wrapper")
+# Python ignores these at startup, and ignored signals stay ignored across exec.
+for name in ("SIGPIPE", "SIGXFSZ"):
+    signal.signal(getattr(signal, name), signal.SIG_DFL)
+args = sys.argv[1:]
+try:
+    os.execv(AGY, [str(AGY), *session_args(args)])
+except OSError as error:
+    # The added settings can push a launch that would otherwise fit past the size limit.
+    if error.errno != errno.E2BIG:
+        raise
+    os.execv(AGY, [str(AGY), *args])
