@@ -19,6 +19,7 @@ import pwd
 import re
 import signal
 import stat
+import subprocess
 import sys
 from pathlib import Path
 
@@ -58,6 +59,44 @@ def trusted_workspaces(path):
     return entries
 
 
+def run_git(git_dir, *args):
+    # An explicit --git-dir stops Git from discovering a repository in a parent directory,
+    # and the fresh environment drops GIT_* and DEVELOPER_DIR overrides.
+    return subprocess.run(
+        ["/usr/bin/git", f"--git-dir={git_dir}", *args],
+        cwd="/",
+        env={
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_NO_LAZY_FETCH": "1",
+        },
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        encoding="utf-8",
+        timeout=10,
+        check=True,
+    ).stdout
+
+
+def git_recognizes_worktree(cwd, main, admin):
+    listing = run_git(f"{main}/.git", "worktree", "list", "--porcelain", "-z")
+    records = [record.split("\0") for record in listing.split("\0\0")]
+    linked = [record for record in records[1:] if record[0] == f"worktree {cwd}"]
+    if (
+        records[0][0] != f"worktree {main}"
+        or "bare" in records[0]
+        or len(linked) != 1
+        or not linked[0][1].startswith("HEAD ")
+        or any(field.startswith("prunable") for field in linked[0])
+    ):
+        return False
+    # Check the listed object ID: Git resolves the name HEAD to other refs if it is unborn.
+    commit = linked[0][1].removeprefix("HEAD ")
+    run_git(admin, "cat-file", "-e", f"{commit}^{{commit}}")
+    return True
+
+
 def is_registered_worktree(cwd, main):
     link = os.path.join(cwd, ".git")
     pointer = read_git_link(link)
@@ -70,6 +109,7 @@ def is_registered_worktree(cwd, main):
         and os.path.dirname(admin) == os.path.join(main, ".git", "worktrees")
         and read_git_link(os.path.join(admin, "gitdir")) == link
         and read_git_link(os.path.join(admin, "commondir")) == "../.."
+        and git_recognizes_worktree(cwd, main, admin)
     )
 
 
@@ -104,7 +144,14 @@ def session_args(args):
             {"trustedWorkspaces": [*entries, cwd]}, ensure_ascii=False
         )
         settings.encode()
-    except (AttributeError, OSError, RecursionError, ValueError):
+    except (
+        AttributeError,
+        LookupError,
+        OSError,
+        RecursionError,
+        ValueError,
+        subprocess.SubprocessError,
+    ):
         return args
     return [*args[:3], f"--settings={settings}", *args[3:]]
 
