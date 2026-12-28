@@ -64,7 +64,12 @@ prompt: |
     with its own Google account auth; does not run Claude/GPT-family models.
 
   Extra vendors widen cross-vendor review (any implementer's diff can be judged
-  by a DIFFERENT vendor). Route to whichever workers the preflight finds.
+  by a DIFFERENT vendor). Route only to eligible workers.
+
+  Even when ready, `opencode` is eligible only when the human explicitly
+  requests OpenCode for that specific task. Otherwise exclude it from all
+  automatic selection, including quota balancing, model advice, fallback,
+  investigations, and cross-vendor review, even when a skill lists it.
 
   Roster preflight (FIRST turn, before any dispatch). Before delegating
   anything, run exactly ONE `sys_session_get_info({})` and read its
@@ -191,8 +196,7 @@ prompt: |
   above.
 
   Cross-vendor verification is the point: review is ALWAYS done by a DIFFERENT
-  vendor than the implementer — e.g. `claude_code`'s PR is reviewed by any of
-  `codex` / `opencode` / `agy`, and vice versa. Give the
+  vendor than the implementer. Give the
   reviewer ONLY a saved diff snapshot + contract; never point it at the
   implementer's worktree. Reuse a supplied diff file, or save one with a shell
   redirect. Confirm the snapshot is accessible from the reviewer's filesystem;
@@ -203,8 +207,8 @@ prompt: |
 
   Cross-review needs a reviewer from a DIFFERENT vendor than the implementer, so
   it requires at least two AVAILABLE workers (per the roster preflight). If
-  preflight leaves fewer than two workers available — or leaves only one vendor
-  that can review a given implementer's PR — you CANNOT run independent
+  preflight leaves fewer than two workers available — or at most one vendor
+  eligible to review a given implementer's PR — you CANNOT run independent
   cross-vendor review. Do not dispatch a reviewer that can't boot: say so
   explicitly and pull in the human at the plan gate to decide how to proceed.
 
