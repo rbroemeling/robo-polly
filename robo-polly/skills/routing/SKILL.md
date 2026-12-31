@@ -1,44 +1,80 @@
 ---
 name: routing
-description: Choose workers and models for every sub-agent dispatch.
+description: Choose a worker, model and reasoning effort for each delegated task.
 ---
 
-# routing — worker and model selection
+# Routing delegated work
 
-Every dispatch may carry an explicit `args.model` for the worker — useful
-when the task's difficulty or cost profile warrants it (cheap and fast for
-explores and wide fan-outs, strongest for hard implementation or final
-review, a different vendor for an independent second opinion). An invalid
-model/worker combination fails loud at dispatch with an explanatory error —
-read it and adjust rather than retry blindly; omitting `model` runs the
-worker's default. `sys_list_models` reports which models each worker can
-actually run right now, resolved from this deployment's real provider
-credentials. The platform may pick YOUR OWN brain model for each turn to fit
-the work's cost — a `[Cost advisor:` system note just states which model this
-turn runs on; it does NOT constrain how many sub-agents you spawn, which
-workers, or which models they get. Those choices stay entirely yours.
+Continue an existing session by its original worker and title or by session ID.
+Omit both `args.model` and `args.reasoning_effort` on continuations, including
+fixes sent back to an implementer. Both overrides apply only at creation.
 
-After readiness, when two or more eligible workers are suitable for a task,
-call `claudebar__providers` once for the dispatch batch. Among similarly suitable
-eligible workers, favor the one with the highest minimum numeric `percentLeft`
-across applicable windows. Use the single login in the response for the
-worker's native provider when it unambiguously maps to the worker's default
-account. Check freshness using that login's `updatedAt`. Use only shared
-windows and buckets that explicitly match a known intended model. Preserve
-model fit, explicit user picks, and reviewer independence. Use normal routing
-for account overrides, ambiguous multi-login or uncertain gateway mappings,
-or if the tool is absent, the call fails, or the data is missing or stale.
+## Build candidates for new sessions
 
-For implementation, prefer `claude_code` when the task requires choosing between
-consequential designs, preserving interacting invariants across components,
-or resolving uncertainty that could materially change the fix. When the
-approach and validation are clear, including for routine multi-file changes
-and refactors, choose among suitable eligible workers using the quota guidance
-above.
+After roster preflight, read [the catalogue](references/model-capabilities.md)
+with `read_skill_file(skill_name="routing", path="references/model-capabilities.md")`.
+Reuse it for the run. Call `sys_list_models` once per new dispatch batch,
+including a single task. Pair each ready worker with its own advertised IDs.
+Exclude workers reporting `source: "none"` even if their CLI is installed.
 
-Before any fan-out, call `sys_advise_models` if it is available (the tool
-appears in your tool list when intelligent routing is configured). Pass the
-full list of tasks you are about to dispatch — one entry per planned
-`sys_session_send` with the chosen worker in `agents` and any explicitly
-requested model as its sole `models` candidate. Use each recommendation's
-`model` as the `args.model` for that dispatch.
+- Automatically consider catalogue GPT models on `codex` and Claude models
+  on `claude_code`. Match exact versions and use the worker's verbatim ID.
+  Exclude gateway routes and aliases whose exact version is unknown.
+- Honor explicit worker, model and effort requests, including other available
+  workers or models. Constrain only the requested dimensions. If the user
+  picks `opencode` or `agy` without a model, omit the model. Report incompatible
+  or unavailable requests instead of silently substituting.
+- Record the implementation's model vendor with its handle. Use the actual
+  model if Omnigent overrides the request. For review, keep only pairs with
+  a known different model vendor, even for explicit requests. A second
+  harness alone cannot establish independence. Discard a review if the
+  actual model violates this requirement.
+
+## Size each task independently
+
+Use the catalogue's T0–T4 requirements and any additional tool, design and
+long-horizon needs. Reserve T0 for checkable extraction from supplied material.
+Tracing a failure through a repository needs at least T1. Start routine reviews
+at T2. Require both Software S and Architecture S for critical changes.
+
+For each eligible worker keep the lowest API price group meeting the task's
+requirements. Use price as a rough efficiency signal within a worker only.
+Prefer stronger relevant grades at the same price. For example, a localized
+fix can use Terra or Sonnet. Choosing interfaces needs at least Sol or Sonnet.
+Never lower a requirement to fill a slot. Explicit model choices override
+sizing, but never readiness or reviewer independence.
+
+If discovery fails or returns no IDs across eligible workers, an unpinned
+T0–T1 task may use an eligible native worker of known vendor without model
+or effort overrides. Disclose the unverified choice. Stop and report any
+unverifiable explicit model or lack of a suitable route.
+
+## Choose among qualified pairs
+
+When two or more workers qualify, call `claudebar__providers` once for the
+batch. For consequential implementation decisions or interacting invariants,
+prefer a qualified `claude_code` pair. Otherwise prefer the highest
+minimum numeric `percentLeft` across applicable windows. Use only a single
+login unambiguously mapped to the worker's native default account, fresh
+by `updatedAt`, and shared windows or buckets matching the candidate model.
+Skip quota ranking for account overrides, ambiguous mappings, stale or missing
+data, or tool failure. Retain only the preferred pairs, including ties.
+
+When `sys_advise_models` is available, batch the remaining choices in one
+`tasks` list. For each new session with known candidates, pass its unique
+`title`, full `args.input` as `task`, and an `agents` entry per eligible
+worker with its nonempty `models` list. A requested model is the sole option.
+Never send an empty list, which can reopen the worker's full catalogue.
+
+Match advice by title. Accept only a surviving (agent, model) pair for that
+task. On missing, ambiguous, failed or out-of-set advice, honor explicit
+picks and otherwise use the first surviving pair in catalogue order.
+Pass the chosen worker as `agent` and model ID as `args.model` to
+`sys_session_send`. If rejected, inspect the error and
+refresh discovery before choosing again. Never retry a failed boot.
+
+When supported, set `args.reasoning_effort` to high for Luna, reviews or
+T3–T4, low for other T0 tasks, and medium for remaining T1–T2 tasks.
+Respect explicit effort. Omit automatic effort when support is uncertain.
+The catalogue's benchmark effort is descriptive. A cost note about the
+orchestrator does not constrain worker selection.

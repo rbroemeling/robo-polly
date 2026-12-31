@@ -27,9 +27,7 @@ anyone needs to read through.
    exact file set/command/commit the implementer reported. Never use
    `grep -c 'def test_'` as a pytest count: it counts functions, not collected
    cases, and misses parametrized case expansion.
-3. Dispatch a DIFFERENT-vendor sub-agent as reviewer: pick any AVAILABLE worker
-   whose vendor differs from the implementer's — `claude_code`, `codex`,
-   `opencode`, or `agy` (e.g. Claude built it → `codex` / `opencode` / `agy`).
+3. Use `routing` to select a reviewer from a DIFFERENT model vendor.
    Use a task-based title such as `review-auth-refactor`, never the raw vendor name:
    `sys_session_send(agent="claude_code"|"codex"|"opencode"|"agy", title="review-<task_slug>",
    args={purpose: "review", input: "Read the diff at <absolute shared diff path>
@@ -61,12 +59,8 @@ anyone needs to read through.
    the user with specifics.
 
 ## Notes
-- Cross-review requires a reviewer from a DIFFERENT vendor than the implementer,
-  so it needs at least two AVAILABLE workers (per polly's roster preflight). If
-  only one worker — or only one vendor that can review this implementer's PR —
-  is available on the machine, you CANNOT run independent cross-vendor review:
-  don't dispatch a reviewer that can't boot, say so explicitly, and pull in the
-  human at the plan gate.
+- One eligible reviewer from a different vendor suffices. If none is
+  available, raise the review blocker with the human at the plan gate.
 - Give the reviewer ONLY the diff snapshot + contract — never the implementer's
   transcript or worktree. The cross-vendor independence is the whole point.
 - Review is a coding sub-agent (`claude_code`/`codex`/`opencode`/`agy`) dispatched with
