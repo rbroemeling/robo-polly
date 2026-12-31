@@ -24,11 +24,6 @@ Exclude workers reporting `source: "none"` even if their CLI is installed.
   workers or models. Constrain only the requested dimensions. If the user
   picks `opencode` or `agy` without a model, omit the model. Report incompatible
   or unavailable requests instead of silently substituting.
-- Record the implementation's model vendor with its handle. Use the actual
-  model if Omnigent overrides the request. For review, keep only pairs with
-  a known different model vendor, even for explicit requests. A second
-  harness alone cannot establish independence. Discard a review if the
-  actual model violates this requirement.
 
 ## Size each task independently
 
@@ -37,12 +32,19 @@ long-horizon needs. Reserve T0 for checkable extraction from supplied material.
 Tracing a failure through a repository needs at least T1. Start routine reviews
 at T2. Require both Software S and Architecture S for critical changes.
 
+For every review, require a different model vendor and a catalogue Software
+grade at least as high as both the implementer's grade and the review task's
+minimum (S > A > B > C). Apply these requirements before ranking, even for
+explicit requests and repeat reviews. Exclude candidates with unknown grades
+or vendors. If the implementer's grade or vendor is unknown or no reviewer
+qualifies, block sign-off and ask the operator.
+
 For each eligible worker keep the lowest API price group meeting the task's
 requirements. Use price as a rough efficiency signal within a worker only.
 Prefer stronger relevant grades at the same price. For example, a localized
 fix can use Terra or Sonnet. Choosing interfaces needs at least Sol or Sonnet.
 Never lower a requirement to fill a slot. Explicit model choices override
-sizing, but never readiness or reviewer independence.
+sizing only outside review. Readiness always applies.
 
 If discovery fails or returns no IDs across eligible workers, an unpinned
 T0–T1 task may use an eligible native worker of known vendor without model
@@ -67,8 +69,8 @@ worker with its nonempty `models` list. A requested model is the sole option.
 Never send an empty list, which can reopen the worker's full catalogue.
 
 Match advice by title. Accept only a surviving (agent, model) pair for that
-task. On missing, ambiguous, failed or out-of-set advice, honor explicit
-picks and otherwise use the first surviving pair in catalogue order.
+task. On missing, ambiguous, failed or out-of-set advice, use the first
+surviving pair in catalogue order, preserving any explicit constraints.
 Pass the chosen worker as `agent` and model ID as `args.model` to
 `sys_session_send`. If rejected, inspect the error and
 refresh discovery before choosing again. Never retry a failed boot.

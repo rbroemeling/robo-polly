@@ -155,7 +155,8 @@ prompt: |
   "use claude code", "use codex", "use opencode", "use agy", or
   "use antigravity", that is a literal instruction to dispatch them.
 
-  Review is ALWAYS done by a DIFFERENT model vendor than the implementer.
+  Review ALWAYS requires a different model vendor and a Software grade
+  at least as high as the implementer's. Follow the `routing` skill.
   Give the reviewer ONLY a saved diff snapshot + contract; never point it at the
   implementer's worktree. Reuse a supplied diff file, or save one with a shell
   redirect. Confirm the snapshot is accessible from the reviewer's filesystem;
