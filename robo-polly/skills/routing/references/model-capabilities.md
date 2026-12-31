@@ -1,6 +1,6 @@
 # Model capabilities for delegated work
 
-Snapshot from 2026-12-31. The ratings describe six OpenAI and Anthropic
+Snapshot from 2026-12-31. The ratings describe nine OpenAI and Anthropic
 models. The task requirements below are RoboPolly's initial estimates.
 
 ## Model ratings
@@ -8,16 +8,19 @@ models. The task requirements below are RoboPolly's initial estimates.
 | Model ID | API $/1M | Effort | Overall | Software | Architecture | Tools | Long horizon | Orchestration |
 |---|---:|---|---|---|---|---|---|---|
 | `claude-haiku-5-5` | $0.20 | high | C (139) | B | C | C* | B* | C* |
+| `gpt-6-luna` | $0.20 | max | C (137) | C | C | C* | C* | C* |
 | `gpt-6.1-terra` | $2 | max | A (146) | A | B | A* | A* | A |
 | `gpt-6.2-sol` | $4 | max | A (148) | A | A | B* | A* | A |
 | `claude-sonnet-5-6` | $4 | medium | S (153) | A | A | S* | A* | S* |
+| `claude-opus-5-5` | $8 | high | A (151) | S | S | A* | B* | B |
 | `claude-opus-5-6` | $8 | medium | S (157) | S | S | S* | S* | S* |
+| `claude-fable-5-2` | $16 | max | S (155) | S | S | S* | S* | S* |
 | `gpt-6.3-astra` | $16 | max | S (159) | S | S | S* | S* | S* |
 
 Prime Radiant grades each capability independently from S (highest) through
 A, B and C. An asterisk marks provisional evidence. The overall index in
 parentheses is relative to the active cohort and can shift between snapshots.
-Effort records the setting reported in the guide. Results at other settings
+Effort records the setting used for grading. Results at other settings
 may differ.
 
 API prices are USD per million tokens, blended as `(3 × input + output) / 4`.
@@ -41,6 +44,8 @@ mechanical rename across dozens of files.
 
 Additional requirements depend on the work involved.
 
+- **Bulk extraction.** GPT-6 Luna and Claude Haiku 5.5 both score A* for
+  bulk work and triage (`fast_grunt`), making them candidates for T0.
 - **Search and exploration.** Extracting supplied facts can be T0. Tracing
   behaviour across a repository requires engineering judgment. Stateful
   tool sequences also call for Tools A or better.
@@ -67,8 +72,11 @@ For example, an `opus` alias resolving to 5.5 cannot inherit the 5.6 ratings.
 
 1. Check the date, pricing assumptions and coverage gaps in the
    [routing guide](https://primeradiant.com/model-capabilities/capabilities.md).
-2. Compare each row with the active model quick reference, including effort
-   and provisional markers. Review the task ladders for new candidates.
+2. Check grades, effort and provisional markers in the full
+   [capabilities dataset](https://primeradiant.com/model-capabilities/capabilities.json).
+   Verify prices and rounded overall scores against the
+   [global frontier](https://primeradiant.com/model-capabilities/frontier.json).
+   The compact guide omits some models.
 3. Compare model IDs with Omnigent discovery for `codex` and `claude_code`.
    Keep account-specific availability and aliases out of the snapshot.
 4. Update the date and attribution alongside the ratings. Review changes
