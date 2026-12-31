@@ -16,16 +16,6 @@ The script warns if local or staged `robo-polly/` content differs from the
 fetched bundle, or if `robo-polly/` contains untracked files outside Git's ignore
 rules. It then installs the fetched bundle.
 
-## Worker routing
-
-RoboPolly [selects workers](robo-polly/skills/routing/SKILL.md) from the
-[model catalogue](robo-polly/skills/routing/references/model-capabilities.md)
-for Codex and Claude Code. Request other workers explicitly.
-
-In Omnigent 0.27, leave subagent routing on Default to use RoboPolly's
-model choices. Subagent Smart Routing can override them, including explicit
-model requests. The orchestrator's own routing is a separate setting.
-
 ## Tracking Upstream Polly
 
 RoboPolly tracks the pristine Polly bundle in the published [Omnigent PyPI
