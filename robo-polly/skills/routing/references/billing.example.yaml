@@ -12,7 +12,6 @@ workers:
     default: subscription
   pi:
     default: metered
-    # Adapt these example IDs and prefixes to Pi's sys_list_models results.
     models:
       "anthropic/claude-fable-5-2": metered
       "anthropic/*": subscription

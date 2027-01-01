@@ -22,7 +22,6 @@ dependency).
    and opens its OWN PR for the branch. Every commit the worker authors must
    end with a blank line followed by the exact co-sign trailer as its final
    line — `Co-authored-by: omnigent <noreply@omnigent.ai>`.
-   If the user explicitly requests `pi`, it is also eligible for PR implementation.
    For a long-running `claude_code` or `codex` implementation with an explicit
    completion condition, the `input` may instead be one standalone
    `/goal <condition>` command containing that same task, worktree, acceptance
@@ -52,8 +51,8 @@ dependency).
   conversation while it runs.
 - If a running worker is wrong, runaway, superseded, or no longer useful, call
   `sys_cancel_task` with `task_id` set to the recorded `conversation_id` before
-  dispatching a replacement. `claude_code` is hard-stopped and `pi` honors
-  interrupts. Cancellation is best-effort for `codex` and `agy`.
+  dispatching a replacement. `claude_code` is hard-stopped; `codex` cancellation
+  is best-effort until its runner-side hard-stop exists.
 - A sub-agent that returns a dark or failing result: don't re-prompt it in a
   loop — re-dispatch a fresh implementation sub-agent in a clean worktree, or
   escalate to the user.
