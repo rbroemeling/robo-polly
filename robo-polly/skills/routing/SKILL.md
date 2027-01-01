@@ -43,8 +43,8 @@ Exclude listings with `source: "none"`.
 4. For automatic selection, keep all models tied for the lowest qualifying
    API price on each worker. API prices do not measure subscription usage.
 
-If model discovery is unavailable, use the selected worker's default model
-and tell the user why. Never relax reviewer eligibility requirements.
+If model discovery is unavailable, use the selected worker's default model.
+Never relax reviewer eligibility requirements.
 
 ## Choose and dispatch
 
@@ -67,3 +67,7 @@ default routes.
 For automatic effort, set `args.reasoning_effort` to `high` for Luna,
 reviews and T3–T4, `low` for other T0 tasks and `medium` otherwise.
 Omit automatic effort when support is uncertain.
+
+Always tell the user which worker, model and reasoning effort you selected
+for each task and briefly explain why, including any fallback. Report
+defaults as such when the exact values are unknown.
