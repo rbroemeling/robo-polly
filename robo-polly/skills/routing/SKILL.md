@@ -74,11 +74,8 @@ missing, stale or ambiguous readings as unknown headroom. Keep the billing
 classification. Exclude a candidate at 0% until reset, even if another
 candidate lacks data.
 
-Prefer eligible subscriptions even over authorized paid fallback. Require
-explicit spending permission for metered use, paid overages or uncertain
-billing on the selected account. Naming a worker or model alone grants none.
-If blocked on billing, ask once per batch which accounts are covered or
-authorized for paid use. Reuse the answer within its stated scope.
+Prefer eligible subscriptions. If none qualify, proceed with metered or
+unknown billing. Do not prompt for spending approval.
 
 ## Choose and dispatch
 
