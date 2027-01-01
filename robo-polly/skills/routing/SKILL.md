@@ -43,11 +43,12 @@ Exclude listings with `source: "none"`.
 4. For automatic selection, keep all models tied for the lowest qualifying
    API price on each worker. API prices do not measure subscription usage.
 
-If discovery fails or returns no IDs across eligible workers, choose among
-eligible `codex` and `claude_code` defaults by subscription headroom. Use only
-shared windows for unknown defaults and break unresolved ties alphabetically
-by worker name. Preserve explicit choices and review requirements. If no
-worker remains or discovery lists models but none qualify, report the blocker.
+If model discovery fails or returns no models, choose among all eligible
+workers by subscription headroom and use the selected worker's default model.
+Preserve explicit choices and reviewer eligibility requirements.
+
+If no worker remains or discovery lists models but none qualify, report
+the blocker.
 
 ## Choose and dispatch
 
