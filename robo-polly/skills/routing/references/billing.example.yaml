@@ -1,0 +1,17 @@
+# Adapt for the execution host and save as ${XDG_CONFIG_HOME:-$HOME/.config}/robopolly/billing.yaml
+# Classifications only. Keep credentials out of this file.
+# RoboPolly matches exact model IDs first, then the longest matching prefix, regardless of rule order.
+default: unknown
+
+workers:
+  agy:
+    default: subscription
+  claude_code:
+    default: subscription
+  codex:
+    default: subscription
+  opencode:
+    default: metered
+    models:
+      "anthropic/claude-fable-5-2": metered
+      "anthropic/*": subscription

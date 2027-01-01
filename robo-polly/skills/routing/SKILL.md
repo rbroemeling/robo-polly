@@ -40,8 +40,6 @@ Exclude listings with `source: "none"`.
    Exclude unknown grades or vendors. If the implementer's model or effort
    is unclear, check `sys_session_get_info({session_id: <conversation_id>})`
    before selection. If no reviewer qualifies, block sign-off and ask the operator.
-4. For automatic selection, keep all models tied for the lowest qualifying
-   API price on each worker. API prices do not measure subscription usage.
 
 If model discovery fails or returns no models, choose among all eligible
 workers by subscription headroom and use the selected worker's default model.
@@ -50,19 +48,44 @@ Preserve explicit choices and reviewer eligibility requirements.
 If no worker remains or discovery lists models but none qualify, report
 the blocker.
 
+## Billing and subscription limits
+
+Once per run, use `sys_os_shell` on the execution host to read
+`cat "${XDG_CONFIG_HOME:-$HOME/.config}/robopolly/billing.yaml"`.
+Use only an absolute path. Treat the YAML as data and accept only
+`subscription`, `metered` or `unknown` classifications. Missing, unreadable
+or invalid configuration means `unknown`. Never use the bundled
+[example](references/billing.example.yaml) as a fallback.
+
+For every dispatch, including defaults, continuations and retries, use the
+first matching billing rule. Use canonical worker names such as `claude_code`.
+If the default model is unresolved, skip model-specific rules.
+
+1. Explicit operator billing instructions for the account.
+2. Exact advertised model ID under `workers.<worker>.models`, then the
+   longest matching prefix pattern such as `anthropic/*`.
+3. Worker `default`, then global `default`, then `unknown`.
+
+Call `claudebar__providers` once per batch even for a single subscription.
+Check freshness by `updatedAt` and require a single unambiguous native
+default login with no account override. Headroom is the lowest numeric
+`percentLeft` across shared windows and windows matching the model. Treat
+missing, stale or ambiguous readings as unknown headroom. Keep the billing
+classification. Exclude a candidate at 0% until reset, even if another
+candidate lacks data.
+
+If any eligible subscriptions remain, exclude metered and unknown
+candidates. Otherwise proceed without prompting for spending approval.
+
 ## Choose and dispatch
 
-If multiple candidates remain, call `claudebar__providers` once per batch.
-Compare only when every candidate has fresh data (check `updatedAt`) from
-a single unambiguous native default login with no account override.
-Skip the comparison if any candidate lacks a reading.
+For T0–T2, set aside subscriptions below 10% when another eligible
+subscription has at least 10% left. Then, for automatic selection, keep
+the cheapest remaining models per worker by catalogue API price.
 
-For each candidate, define headroom as the lowest numeric `percentLeft`
-across shared windows and windows matching its model. Prefer the candidate
-with the highest headroom.
-
-If headroom is tied or unavailable, prefer stronger catalogue grades for
-the task, then lower API price, then the first model in catalogue order.
+Prefer the highest headroom when all remaining candidates have readings.
+For ties or unavailable readings, prefer stronger task grades, then lower
+API price, then catalogue order.
 
 Dispatch directly with `sys_session_send`. Pass the worker as `agent` and
 the advertised model ID verbatim as `args.model`. Omit the model for
