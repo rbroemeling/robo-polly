@@ -37,9 +37,9 @@ Exclude listings with `source: "none"`.
 3. **Every review** requires a different model vendor and a Software grade
    at least as high as both the task minimum and the implementer's grade
    (S > A > B > C), even for explicit requests.
-   Exclude unknown grades or vendors. If the implementer's model is unclear,
-   check its `sys_session_get_info({session_id: <conversation_id>})` before
-   selection. If no reviewer qualifies, block sign-off and ask the operator.
+   Exclude unknown grades or vendors. If the implementer's model or effort
+   is unclear, check `sys_session_get_info({session_id: <conversation_id>})`
+   before selection. If no reviewer qualifies, block sign-off and ask the operator.
 4. For automatic selection, keep all models tied for the lowest qualifying
    API price on each worker. API prices do not measure subscription usage.
 
@@ -64,9 +64,13 @@ Dispatch directly with `sys_session_send`. Pass the worker as `agent` and
 the advertised model ID verbatim as `args.model`. Omit the model for
 default routes.
 
-For automatic effort, set `args.reasoning_effort` to `high` for Luna,
-reviews and T3–T4, `low` for other T0 tasks and `medium` otherwise.
-Omit automatic effort when support is uncertain.
+Set automatic `args.reasoning_effort` only when supported.
+
+- For reviews, use `medium` after a low-effort implementation, `high` after
+  `medium`, and `max` after `high` or above. Use `high` if implementation
+  effort is unknown. Cap review effort at the reviewer's supported maximum.
+- For other tasks, use `high` for Luna or T3–T4 and `medium` for all other
+  T0–T2 tasks.
 
 Always tell the user which worker, model and reasoning effort you selected
 for each task and briefly explain why, including any fallback. Report
