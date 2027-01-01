@@ -27,10 +27,9 @@ anyone needs to read through.
    exact file set/command/commit the implementer reported. Never use
    `grep -c 'def test_'` as a pytest count: it counts functions, not collected
    cases, and misses parametrized case expansion.
-3. Read the implementer's effective `model` from
-   `sys_session_get_info({session_id: <implementer conversation_id>})`.
-   Record its ID, vendor and catalogue Software grade with the task.
-   Apply the `routing` review requirements before dispatch.
+3. Dispatch a DIFFERENT-vendor sub-agent as reviewer: use `routing` to pick a worker
+   whose vendor differs from the implementer's — `claude_code`, `codex`,
+   `opencode`, or `agy` (e.g. Claude built it → `codex` / `opencode` / `agy`).
    Use a task-based title such as `review-auth-refactor`, never the raw vendor name:
    `sys_session_send(agent="claude_code"|"codex"|"opencode"|"agy", title="review-<task_slug>",
    args={purpose: "review", input: "Read the diff at <absolute shared diff path>
@@ -47,11 +46,7 @@ anyone needs to read through.
    collect the inbox-delivered structured report with `sys_read_inbox` when it
    returns. Use `sys_session_get_history` only to debug an empty or unclear
    review result.
-4. Check the reviewer's effective model with the same session lookup using
-   the reviewer's conversation ID. Omnigent can override a requested model.
-   If it fails the review requirements or cannot be verified, discard the
-   review and route again to a qualified reviewer or raise the blocker.
-   The reviewer reports issues. Only the implementer fixes them.
+4. The reviewer SURFACES issues; it does not fix them.
 5. For each **blocking** issue: add a fix-task to the registry scoped to the
    same worktree, and send the concrete fixes back to the SAME implementer
    conversation via `sys_session_send` — reuse the original implementer's
