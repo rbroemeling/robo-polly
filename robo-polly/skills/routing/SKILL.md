@@ -58,15 +58,13 @@ or invalid configuration means `unknown`. Never use the bundled
 [example](references/billing.example.yaml) as a fallback.
 
 For every dispatch, including defaults, continuations and retries, use the
-first matching billing rule.
+first matching billing rule. Use canonical worker names such as `claude_code`.
+If the default model is unresolved, skip model-specific rules.
 
 1. Explicit operator billing instructions for the account.
 2. Exact advertised model ID under `workers.<worker>.models`, then the
    longest matching prefix pattern such as `anthropic/*`.
 3. Worker `default`, then global `default`, then `unknown`.
-
-Use canonical worker names such as `claude_code`. If the default model is
-unresolved, skip model rules and use the worker's billing default.
 
 Call `claudebar__providers` once per batch even for a single subscription.
 Check freshness by `updatedAt` and require a single unambiguous native
