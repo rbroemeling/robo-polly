@@ -43,8 +43,10 @@ Exclude listings with `source: "none"`.
 
 If model discovery fails or returns no models, choose among all eligible
 workers by subscription headroom and use the selected worker's default model.
-Preserve explicit choices and reviewer eligibility requirements. If discovery
-lists models but none qualify, report the blocker.
+Preserve explicit choices and reviewer eligibility requirements.
+
+If no worker remains or discovery lists models but none qualify, report
+the blocker.
 
 ## Billing and subscription limits
 
@@ -91,8 +93,6 @@ another remaining subscription has at least 10% left.
 Prefer the highest headroom when all remaining candidates have readings.
 For ties or unavailable readings, prefer stronger task grades, then lower
 API price, then catalogue order.
-
-If no eligible choice remains, report the blocker.
 
 Dispatch directly with `sys_session_send`. Pass the worker as `agent` and
 the advertised model ID verbatim as `args.model`. Omit the model for
