@@ -1,9 +1,7 @@
 # Model capabilities for delegated work
 
-The OpenAI and Anthropic ratings are from 2026-12-31. The two DeepInfra
-entries use Prime Radiant ratings generated at 2027-01-01T06:33:38Z and
-provider data fetched at 2027-01-01T17:45:56Z. The task requirements below
-are RoboPolly's initial estimates.
+Catalogue snapshot as of 2027-01-01. The task requirements below are
+RoboPolly's initial estimates.
 
 ## Model ratings
 
