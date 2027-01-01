@@ -1,5 +1,4 @@
-# Adapt for the execution host and save as
-# ${XDG_CONFIG_HOME:-$HOME/.config}/robopolly/billing.yaml
+# Adapt for the execution host and save as ${XDG_CONFIG_HOME:-$HOME/.config}/robopolly/billing.yaml
 # Classifications only. Keep credentials out of this file.
 # RoboPolly uses the first matching model rule. List specific rules first.
 default: unknown
