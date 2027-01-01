@@ -8,16 +8,16 @@ RoboPolly's initial estimates.
 | Model ID | API $/1M | Effort | Overall | Software | Architecture | Tools | Long horizon | Orchestration |
 |---|---:|---|---|---|---|---|---|---|
 | `deepseek-ai/DeepSeek-V4.1-Flash-1214` | $0.147 | max | A (146) | A | A | — | A* | A* |
-| `claude-haiku-5-5` | $0.20 | high | C (139) | B | C | C* | B* | C* |
-| `gpt-6-luna` | $0.20 | max | C (137) | C | C | C* | C* | C* |
-| `gpt-6.1-terra` | $2 | max | A (146) | A | B | A* | A* | A |
+| `anthropic/claude-haiku-5-5` | $0.20 | high | C (139) | B | C | C* | B* | C* |
+| `openai/gpt-6-luna` | $0.20 | max | C (137) | C | C | C* | C* | C* |
+| `openai/gpt-6.1-terra` | $2 | max | A (146) | A | B | A* | A* | A |
 | `moonshotai/Kimi-K3.1-Pro` | $3.80 | max | A (147) | A | A | B* | B* | B |
-| `gpt-6.2-sol` | $4 | max | A (148) | A | A | B* | A* | A |
-| `claude-sonnet-5-6` | $4 | medium | S (153) | A | A | S* | A* | S* |
-| `claude-opus-5-5` | $8 | high | A (151) | S | S | A* | B* | B |
-| `claude-opus-5-6` | $8 | medium | S (157) | S | S | S* | S* | S* |
-| `claude-fable-5-2` | $16 | max | S (155) | S | S | S* | S* | S* |
-| `gpt-6.3-astra` | $16 | max | S (159) | S | S | S* | S* | S* |
+| `openai/gpt-6.2-sol` | $4 | max | A (148) | A | A | B* | A* | A |
+| `anthropic/claude-sonnet-5-6` | $4 | medium | S (153) | A | A | S* | A* | S* |
+| `anthropic/claude-opus-5-5` | $8 | high | A (151) | S | S | A* | B* | B |
+| `anthropic/claude-opus-5-6` | $8 | medium | S (157) | S | S | S* | S* | S* |
+| `anthropic/claude-fable-5-2` | $16 | max | S (155) | S | S | S* | S* | S* |
+| `openai/gpt-6.3-astra` | $16 | max | S (159) | S | S | S* | S* | S* |
 
 Prime Radiant grades each capability independently from S (highest) through
 A, B and C. An asterisk marks provisional evidence. A dash means no published
@@ -64,7 +64,6 @@ Provisional grades alone provide weak evidence for high-risk work.
 
 ## Matching models to workers
 
-OpenAI and Anthropic IDs omit their Prime Radiant vendor prefixes.
 A catalogue entry establishes neither availability nor billing.
 Check the target worker's `sys_list_models` result for a dispatchable ID.
 Only associate an alias with a rating when its exact version is known.
@@ -86,5 +85,5 @@ For example, an `opus` alias resolving to 5.5 cannot inherit the 5.6 ratings.
 
 Adapted from [Model Capabilities by Prime Radiant](https://primeradiant.com/model-capabilities/),
 licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-RoboPolly selected models and capability columns, shortened identifiers,
-added DeepInfra IDs and prices, sorted by price and added task requirements.
+RoboPolly selected models and capability columns, added DeepInfra IDs and
+prices, sorted by price and added task requirements.
