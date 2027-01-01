@@ -7,11 +7,11 @@ RoboPolly's initial estimates.
 
 | Model ID | API $/1M | Effort | Overall | Software | Architecture | Tools | Long horizon | Orchestration |
 |---|---:|---|---|---|---|---|---|---|
-| `deepseek-ai/DeepSeek-V4.1-Flash-1214` | $0.147 | max | A (146) | A | A | — | A* | A* |
 | `anthropic/claude-haiku-5-5` | $0.20 | high | C (139) | B | C | C* | B* | C* |
 | `openai/gpt-6-luna` | $0.20 | max | C (137) | C | C | C* | C* | C* |
+| `deepseek/deepseek-v4.1-flash-1214` | $0.2625 | max | A (146) | A | A | — | A* | A* |
 | `openai/gpt-6.1-terra` | $2 | max | A (146) | A | B | A* | A* | A |
-| `moonshotai/Kimi-K3.1-Pro` | $3.80 | max | A (147) | A | A | B* | B* | B |
+| `moonshotai/kimi-k3.1-pro` | $4 | max | A (147) | A | A | B* | B* | B |
 | `openai/gpt-6.2-sol` | $4 | max | A (148) | A | A | B* | A* | A |
 | `anthropic/claude-sonnet-5-6` | $4 | medium | S (153) | A | A | S* | A* | S* |
 | `anthropic/claude-opus-5-5` | $8 | high | A (151) | S | S | A* | B* | B |
@@ -75,7 +75,7 @@ For example, an `opus` alias resolving to 5.5 cannot inherit the 5.6 ratings.
    [routing guide](https://primeradiant.com/model-capabilities/capabilities.md).
 2. Check grades, effort and provisional markers in the full
    [capabilities dataset](https://primeradiant.com/model-capabilities/capabilities.json).
-   Verify rounded scores and OpenAI and Anthropic prices against the
+   Verify prices and rounded overall scores against the
    [global frontier](https://primeradiant.com/model-capabilities/frontier.json).
    The compact guide omits some models.
 3. Compare model IDs with Omnigent discovery for `codex`, `claude_code` and `pi`.
@@ -85,5 +85,3 @@ For example, an `opus` alias resolving to 5.5 cannot inherit the 5.6 ratings.
 
 Adapted from [Model Capabilities by Prime Radiant](https://primeradiant.com/model-capabilities/),
 licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-RoboPolly selected models and capability columns, added DeepInfra IDs and
-prices, sorted by price and added task requirements.
