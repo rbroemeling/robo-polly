@@ -19,17 +19,21 @@ names `codex`, `claude_code`, `pi` or `agy` without a model, use
 that worker's default. Skip automatic selection and omit `args.model`
 and any unrequested effort.
 
-If they specify a model, consider only workers offering it. Apply review
-requirements to both defaults and explicit models before dispatch.
+Honor explicit model IDs even outside the catalogue. Check verified,
+nonempty listings first. If discovery is inconclusive, try the user's
+exact worker and model together, or use the provider table to infer a
+worker when only the model was specified. Disclose unverified choices.
+Apply review requirements to both defaults and explicit models.
 
 ## Select candidates
 
 For model selection and all reviews, read the catalogue once per run with
 `read_skill_file(skill_name="routing", path="references/model-capabilities.md")`.
 For model selection or review, call `sys_list_models` once per batch.
-Exclude listings with `source: "none"`.
+Exclude workers with `source: "none"` even if their listing is empty or
+unverified. A discovery error without a listing can still use the fallback.
 
-1. Match exact catalogue versions to each ready worker's verified, nonempty
+1. For automatic selection, match exact catalogue versions to each ready worker's verified, nonempty
    listing. Exclude unresolved aliases. If discovery fails for a worker or
    its listing is empty or unverified, assume it offers only the catalogue
    models assigned to it by the first matching rule below. Never supplement
@@ -98,12 +102,12 @@ Dispatch directly with `sys_session_send`. Pass the worker as `agent` and
 the advertised ID verbatim or the assumed dispatch ID as `args.model`.
 Disclose any assumption. Omit the model for default routes.
 
-If Omnigent rejects a model or effort override before launch, tell the user
-which override it rejected and why. If it rejected an assumed model, exclude
-that worker and model pairing for the rest of the run. Keep the worker
-eligible, refresh `sys_list_models` and retry once with the next eligible configuration
-that honors all explicit choices. If none exists or the retry fails, report
-the blocker. Never retry a failed boot.
+If Omnigent rejects an override before launch or a worker reports the model
+unavailable before starting work, tell the user which override failed and
+why. Exclude a rejected model on that worker for the rest of the run, even
+if rediscovered. Refresh `sys_list_models` and retry once with the next
+eligible configuration honoring all explicit choices. If none exists or
+the retry fails, report the blocker. Never retry a failed boot.
 
 Set automatic `args.reasoning_effort` only when supported.
 

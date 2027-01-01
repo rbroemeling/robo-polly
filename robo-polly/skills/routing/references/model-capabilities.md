@@ -65,8 +65,9 @@ Provisional grades alone provide weak evidence for high-risk work.
 ## Matching models to workers
 
 A catalogue entry establishes neither availability nor billing.
-Follow the [routing skill](../SKILL.md#select-candidates) for verified IDs
-and provider-based assumptions when discovery is inconclusive.
+Check the target worker's `sys_list_models` result for a dispatchable ID.
+If discovery fails or the listing is empty or unverified, follow the
+[routing skill's fallback rules](../SKILL.md#select-candidates).
 Only associate an alias with a rating when its exact version is known.
 For example, an `opus` alias resolving to 5.5 cannot inherit the 5.6 ratings.
 
