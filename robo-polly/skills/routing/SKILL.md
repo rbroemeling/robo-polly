@@ -67,8 +67,6 @@ first matching billing rule.
 
 Use canonical worker names such as `claude_code`. If the default model is
 unresolved, skip model rules and use the worker's billing default.
-If an account override changes the login or provider information conflicts
-with the file, treat billing as unknown until the operator confirms it.
 
 Call `claudebar__providers` once per batch even for a single subscription.
 Check freshness by `updatedAt` and require a single unambiguous native
