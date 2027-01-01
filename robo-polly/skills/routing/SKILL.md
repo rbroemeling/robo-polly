@@ -51,9 +51,11 @@ and tell the user why. Never relax reviewer eligibility requirements.
 If multiple candidates remain, call `claudebar__providers` once per batch.
 Compare only when every candidate has fresh data (check `updatedAt`) from
 a single unambiguous native default login with no account override.
-Headroom is the lowest numeric `percentLeft` across shared windows and
-windows matching the candidate's model. If any candidate lacks a reading,
-skip the comparison. Otherwise keep those with the most headroom.
+Skip the comparison if any candidate lacks a reading.
+
+For each candidate, define headroom as the lowest numeric `percentLeft`
+across shared windows and windows matching its model. Prefer the candidate
+with the highest headroom.
 
 If headroom is tied or unavailable, prefer stronger catalogue grades for
 the task, then lower API price, then the first model in catalogue order.
