@@ -1,6 +1,6 @@
 # Adapt for the execution host and save as ${XDG_CONFIG_HOME:-$HOME/.config}/robopolly/billing.yaml
 # Classifications only. Keep credentials out of this file.
-# RoboPolly uses the first matching model rule. List specific rules first.
+# RoboPolly matches exact model IDs first, then the longest matching prefix, regardless of rule order.
 default: unknown
 
 workers:

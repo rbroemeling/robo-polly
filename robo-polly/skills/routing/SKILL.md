@@ -74,14 +74,14 @@ missing, stale or ambiguous readings as unknown headroom. Keep the billing
 classification. Exclude a candidate at 0% until reset, even if another
 candidate lacks data.
 
-Prefer eligible subscriptions. If none qualify, proceed with metered or
-unknown billing. Do not prompt for spending approval.
+If any eligible subscriptions remain, exclude metered and unknown
+candidates. Otherwise proceed without prompting for spending approval.
 
 ## Choose and dispatch
 
-For automatic selection, keep the cheapest qualifying models per worker
-by catalogue API price. For T0–T2, set aside subscriptions below 10% when
-another remaining subscription has at least 10% left.
+For T0–T2, set aside subscriptions below 10% when another eligible
+subscription has at least 10% left. Then, for automatic selection, keep
+the cheapest remaining models per worker by catalogue API price.
 
 Prefer the highest headroom when all remaining candidates have readings.
 For ties or unavailable readings, prefer stronger task grades, then lower
