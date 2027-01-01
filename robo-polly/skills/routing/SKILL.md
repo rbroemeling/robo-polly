@@ -68,10 +68,11 @@ Dispatch directly with `sys_session_send`. Pass the worker as `agent` and
 the advertised model ID verbatim as `args.model`. Omit the model for
 default routes.
 
-If Omnigent rejects a model or effort override before launch, keep the
-worker eligible. Refresh `sys_list_models` and retry once with a different
-eligible configuration that honors all explicit choices. If none exists
-or the retry fails, report the blocker. Never retry a failed boot.
+If Omnigent rejects a model or effort override before launch, tell the user
+which override it rejected and why. Keep the worker eligible, refresh
+`sys_list_models` and retry once with a different eligible configuration
+that honors all explicit choices. If none exists or the retry fails, report
+the blocker. Never retry a failed boot.
 
 Set automatic `args.reasoning_effort` only when supported.
 
