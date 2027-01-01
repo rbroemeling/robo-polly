@@ -24,14 +24,26 @@ requirements to both defaults and explicit models before dispatch.
 
 ## Select candidates
 
-For automatic selection and all reviews, read the catalogue once per run with
+For model selection and all reviews, read the catalogue once per run with
 `read_skill_file(skill_name="routing", path="references/model-capabilities.md")`.
 For model selection or review, call `sys_list_models` once per batch.
 Exclude listings with `source: "none"`.
 
-1. For automatic selection, match catalogue versions to advertised IDs on
-   `codex` (GPT) and `claude_code` (Claude). Exclude gateways and unresolved
-   aliases.
+1. Match exact catalogue versions to each ready worker's verified, nonempty
+   listing. Exclude unresolved aliases. If discovery fails for a worker or
+   its listing is empty or unverified, assume it offers only the catalogue
+   models assigned to it by the first matching rule below. Never supplement
+   a verified, nonempty listing with assumptions.
+
+   | Catalogue model ID | Worker | Assumed dispatch ID |
+   |---|---|---|
+   | `openai/*` | `codex` | Model name without `openai/` |
+   | `anthropic/*` | `claude_code` | Model name without `anthropic/` |
+   | `google/*` | `agy` | Model name without `google/` |
+   | `*` | `pi` | Full catalogue ID |
+
+   Apply the same selection, billing and review rules to assumed models.
+   Determine vendor from the model provider, including on `pi`.
 2. For automatic selection and reviews, apply the catalogue's T0–T4
    requirements, including tool use and long-horizon needs.
 3. **Every review** requires a different model vendor and a Software grade
@@ -41,12 +53,7 @@ Exclude listings with `source: "none"`.
    is unclear, check `sys_session_get_info({session_id: <conversation_id>})`
    before selection. If no reviewer qualifies, block sign-off and ask the operator.
 
-If model discovery fails or returns no models, choose among all eligible
-workers by subscription headroom and use the selected worker's default model.
-Preserve explicit choices and reviewer eligibility requirements.
-
-If no worker remains or discovery lists models but none qualify, report
-the blocker.
+If no eligible candidate remains, report the blocker.
 
 ## Billing and subscription limits
 
@@ -62,7 +69,7 @@ first matching billing rule. Use canonical worker names such as `claude_code`.
 If the default model is unresolved, skip model-specific rules.
 
 1. Explicit operator billing instructions for the account.
-2. Exact advertised model ID under `workers.<worker>.models`, then the
+2. Exact dispatch ID under `workers.<worker>.models`, then the
    longest matching prefix pattern such as `anthropic/*`.
 3. Worker `default`, then global `default`, then `unknown`.
 
@@ -88,12 +95,13 @@ For ties or unavailable readings, prefer stronger task grades, then lower
 API price, then catalogue order.
 
 Dispatch directly with `sys_session_send`. Pass the worker as `agent` and
-the advertised model ID verbatim as `args.model`. Omit the model for
-default routes.
+the advertised ID verbatim or the assumed dispatch ID as `args.model`.
+Disclose any assumption. Omit the model for default routes.
 
 If Omnigent rejects a model or effort override before launch, tell the user
-which override it rejected and why. Keep the worker eligible, refresh
-`sys_list_models` and retry once with a different eligible configuration
+which override it rejected and why. If it rejected an assumed model, exclude
+that worker and model pairing for the rest of the run. Keep the worker
+eligible, refresh `sys_list_models` and retry once with the next eligible configuration
 that honors all explicit choices. If none exists or the retry fails, report
 the blocker. Never retry a failed boot.
 

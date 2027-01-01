@@ -65,7 +65,8 @@ Provisional grades alone provide weak evidence for high-risk work.
 ## Matching models to workers
 
 A catalogue entry establishes neither availability nor billing.
-Check the target worker's `sys_list_models` result for a dispatchable ID.
+Follow the [routing skill](../SKILL.md#select-candidates) for verified IDs
+and provider-based assumptions when discovery is inconclusive.
 Only associate an alias with a rating when its exact version is known.
 For example, an `opus` alias resolving to 5.5 cannot inherit the 5.6 ratings.
 
@@ -78,7 +79,7 @@ For example, an `opus` alias resolving to 5.5 cannot inherit the 5.6 ratings.
    Verify prices and rounded overall scores against the
    [global frontier](https://primeradiant.com/model-capabilities/frontier.json).
    The compact guide omits some models.
-3. Compare model IDs with Omnigent discovery for `codex`, `claude_code` and `pi`.
+3. Compare model IDs with Omnigent discovery for `codex`, `claude_code`, `agy` and `pi`.
    Keep account-specific availability and aliases out of the snapshot.
 4. Update the date and attribution alongside the ratings. Review changes
    to RoboPolly's task requirements separately from benchmark updates.
