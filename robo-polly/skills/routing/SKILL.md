@@ -14,10 +14,11 @@ reusing a review session.
 Use only ready workers. Honor the user's worker, model and effort choices.
 Report unavailable or incompatible choices without substitution.
 
-Treat `claude` as shorthand for the `claude_code` worker.
-If the user names `codex`, `claude_code`, `opencode` or `agy` without a model,
-use that worker's default.
-Skip automatic selection and omit `args.model` and any unrequested effort.
+Treat `claude` as shorthand for the `claude_code` worker. If the user
+names `codex`, `claude_code`, `opencode` or `agy` without a model, use
+that worker's default. Skip automatic selection and omit `args.model`
+and any unrequested effort.
+
 If they specify a model, consider only workers offering it. Apply review
 requirements to both defaults and explicit models before dispatch.
 
