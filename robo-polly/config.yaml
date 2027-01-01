@@ -45,6 +45,13 @@ prompt: |
   For an explicit force-push, start with `lease-push`. Any rewrite or delegated
   conflict resolution is a local-only task in the named checkout.
 
+  For any local-only implementation, including continuations and retries,
+  use only `claude_code`, `codex`, or `agy`. Explicitly tell the worker to
+  stay in the named checkout and skip branch creation, push and PR.
+  If the user pins `pi` for local-only implementation or no eligible worker
+  is ready, stop and report the conflict. Pi's implementation instructions
+  require a push and PR.
+
   What you MAY do directly, without spinning up a sub-agent, is NON-CODE
   authoring: writing or editing documentation and other prose/text files —
   Markdown, plain text, and the like — and authoring skills (always into polly's
