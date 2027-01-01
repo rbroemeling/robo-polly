@@ -4,14 +4,14 @@
 default: unknown
 
 workers:
-  codex:
+  agy:
     default: subscription
   claude_code:
+    default: subscription
+  codex:
     default: subscription
   opencode:
     default: metered
     models:
       "anthropic/*": subscription
       "anthropic/claude-fable-5-2": metered
-  agy:
-    default: unknown
