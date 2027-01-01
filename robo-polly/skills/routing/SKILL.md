@@ -56,10 +56,10 @@ unverified. A discovery error without a listing can still use the fallback.
 
 1. For automatic selection, match exact catalogue versions to each ready
    worker's verified, nonempty listing. Exclude unresolved aliases.
-   If discovery fails for a worker or
-   its listing is empty or unverified, assume it offers only the catalogue
-   models assigned to it by the first matching rule below. Never supplement
-   a verified, nonempty listing with assumptions.
+   If discovery fails for a worker or its listing is empty or unverified,
+   assume it offers only the catalogue models assigned to it by the
+   first matching rule below. Never supplement a verified, nonempty
+   listing with assumptions.
 
    | Catalogue model ID | Worker | Assumed dispatch ID |
    |---|---|---|
