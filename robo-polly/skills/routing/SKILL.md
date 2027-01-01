@@ -43,8 +43,11 @@ Exclude listings with `source: "none"`.
 4. For automatic selection, keep all models tied for the lowest qualifying
    API price on each worker. API prices do not measure subscription usage.
 
-If model discovery is unavailable, use the selected worker's default model.
-Never relax reviewer eligibility requirements.
+If discovery fails or returns no IDs across eligible workers, choose among
+eligible `codex` and `claude_code` defaults by subscription headroom. Use only
+shared windows for unknown defaults and break unresolved ties alphabetically
+by worker name. Preserve explicit choices and review requirements. If no
+worker remains or discovery lists models but none qualify, report the blocker.
 
 ## Choose and dispatch
 
@@ -63,6 +66,11 @@ the task, then lower API price, then the first model in catalogue order.
 Dispatch directly with `sys_session_send`. Pass the worker as `agent` and
 the advertised model ID verbatim as `args.model`. Omit the model for
 default routes.
+
+If Omnigent rejects a model or effort override before launch, keep the
+worker eligible. Refresh `sys_list_models` and retry once with a different
+eligible configuration that honors all explicit choices. If none exists
+or the retry fails, report the blocker. Never retry a failed boot.
 
 Set automatic `args.reasoning_effort` only when supported.
 
