@@ -28,10 +28,10 @@ anyone needs to read through.
    `grep -c 'def test_'` as a pytest count: it counts functions, not collected
    cases, and misses parametrized case expansion.
 3. Dispatch a DIFFERENT-vendor sub-agent as reviewer: use `routing` to pick a worker
-   whose vendor differs from the implementer's — `claude_code`, `codex`,
-   `opencode`, or `agy` (e.g. Claude built it → `codex` / `opencode` / `agy`).
+   whose model vendor differs from the implementer's. For `pi`, verify the
+   gateway model's vendor before dispatch.
    Use a task-based title such as `review-auth-refactor`, never the raw vendor name:
-   `sys_session_send(agent="claude_code"|"codex"|"opencode"|"agy", title="review-<task_slug>",
+   `sys_session_send(agent="claude_code"|"codex"|"agy"|"pi", title="review-<task_slug>",
    args={purpose: "review", input: "Read the diff at <absolute shared diff path>
    (base <base-sha>, head <head-sha>). <The acceptance contract>.
    Review ONLY against the contract. Report blocking / non-blocking /
@@ -63,12 +63,12 @@ anyone needs to read through.
 ## Notes
 - Cross-review requires a reviewer from a DIFFERENT vendor than the implementer,
   so it needs at least two AVAILABLE workers (per polly's roster preflight). If
-  only one worker is available on the machine, you CANNOT run independent
+  no other worker has an eligible model, you CANNOT run independent
   cross-vendor review: don't dispatch a reviewer that can't boot, say so
   explicitly, and pull in the human at the plan gate.
 - Give the reviewer ONLY the diff snapshot + contract — never the implementer's
   transcript or worktree. The cross-vendor independence is the whole point.
-- Review is a coding sub-agent (`claude_code`/`codex`/`opencode`/`agy`) dispatched with
+- Review is a coding sub-agent (`claude_code`/`codex`/`agy`/`pi`) dispatched with
   `purpose: "review"` — a DIFFERENT vendor from the one that built the diff. It
   reports issues and never edits; only the implementer opens a PR, so a stray
   reviewer edit never reaches the deliverable.

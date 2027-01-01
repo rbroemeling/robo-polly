@@ -10,7 +10,7 @@ workers:
     default: subscription
   codex:
     default: subscription
-  opencode:
+  pi:
     default: metered
     models:
       "anthropic/claude-fable-5-2": metered
