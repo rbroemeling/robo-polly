@@ -40,30 +40,27 @@ Exclude listings with `source: "none"`.
    Exclude unknown grades or vendors. If the implementer's model is unclear,
    check its `sys_session_get_info({session_id: <conversation_id>})` before
    selection. If no reviewer qualifies, block sign-off and ask the operator.
-4. For automatic selection, keep each worker's cheapest qualifying
-   models by catalogue API price. Prefer stronger relevant grades at equal
-   price. API prices do not measure subscription usage.
+4. For automatic selection, keep all models tied for the lowest qualifying
+   API price on each worker. API prices do not measure subscription usage.
 
 If model discovery is unavailable, use the selected worker's default model
 and tell the user why. Never relax reviewer eligibility requirements.
 
 ## Choose and dispatch
 
-For equally suitable workers, call `claudebar__providers` once per batch.
-Prefer the highest minimum numeric `percentLeft` across shared and matching
-model windows. Compare only fresh `updatedAt` data from a single unambiguous
-native default login per worker.
-Skip quota ranking on account overrides, missing or stale data, or tool failure.
+If multiple candidates remain, call `claudebar__providers` once per batch.
+Compare only when every candidate has fresh data (check `updatedAt`) from
+a single unambiguous native default login with no account override.
+Headroom is the lowest numeric `percentLeft` across shared windows and
+windows matching the candidate's model. If any candidate lacks a reading,
+skip the comparison. Otherwise keep those with the most headroom.
 
-Dispatch a sole choice directly. For unresolved choices, call `sys_advise_models`
-once per batch if available. Each entry in `tasks` needs a unique `title`,
-the full `args.input` as `task`, and one `agents` entry per remaining worker
-with its `agent` and nonempty `models` list. Empty lists reopen discovery.
+If headroom is tied or unavailable, prefer stronger catalogue grades for
+the task, then lower API price, then the first model in catalogue order.
 
-Accept only a unique recommendation matching the task title and an eligible
-worker/model pair. Without valid advice, use the first remaining pair in
-catalogue order. Pass `agent` and the advertised model ID verbatim as
-`args.model` to `sys_session_send`. Omit the model for default routes.
+Dispatch directly with `sys_session_send`. Pass the worker as `agent` and
+the advertised model ID verbatim as `args.model`. Omit the model for
+default routes.
 
 For automatic effort, set `args.reasoning_effort` to `high` for Luna,
 reviews and T3–T4, `low` for other T0 tasks and `medium` otherwise.
