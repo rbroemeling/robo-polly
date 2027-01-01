@@ -1,44 +1,87 @@
 ---
 name: routing
-description: Choose workers and models for every sub-agent dispatch.
+description: Choose a worker, model and reasoning effort for each delegated task.
 ---
 
-# routing — worker and model selection
+# Routing delegated work
 
-Every dispatch may carry an explicit `args.model` for the worker — useful
-when the task's difficulty or cost profile warrants it (cheap and fast for
-explores and wide fan-outs, strongest for hard implementation or final
-review, a different vendor for an independent second opinion). An invalid
-model/worker combination fails loud at dispatch with an explanatory error —
-read it and adjust rather than retry blindly; omitting `model` runs the
-worker's default. `sys_list_models` reports which models each worker can
-actually run right now, resolved from this deployment's real provider
-credentials. The platform may pick YOUR OWN brain model for each turn to fit
-the work's cost — a `[Cost advisor:` system note just states which model this
-turn runs on; it does NOT constrain how many sub-agents you spawn, which
-workers, or which models they get. Those choices stay entirely yours.
+For continuations, reuse the session ID or original worker and title. Omit
+`args.model` and `args.reasoning_effort`. Recheck reviewer eligibility before
+reusing a review session.
 
-After readiness, when two or more eligible workers are suitable for a task,
-call `claudebar__providers` once for the dispatch batch. Among similarly suitable
-eligible workers, favor the one with the highest minimum numeric `percentLeft`
-across applicable windows. Use the single login in the response for the
-worker's native provider when it unambiguously maps to the worker's default
-account. Check freshness using that login's `updatedAt`. Use only shared
-windows and buckets that explicitly match a known intended model. Preserve
-model fit, explicit user picks, and reviewer independence. Use normal routing
-for account overrides, ambiguous multi-login or uncertain gateway mappings,
-or if the tool is absent, the call fails, or the data is missing or stale.
+## User overrides
 
-For implementation, prefer `claude_code` when the task requires choosing between
-consequential designs, preserving interacting invariants across components,
-or resolving uncertainty that could materially change the fix. When the
-approach and validation are clear, including for routine multi-file changes
-and refactors, choose among suitable eligible workers using the quota guidance
-above.
+Use only ready workers. Honor the user's worker, model and effort choices.
+Report unavailable or incompatible choices without substitution.
 
-Before any fan-out, call `sys_advise_models` if it is available (the tool
-appears in your tool list when intelligent routing is configured). Pass the
-full list of tasks you are about to dispatch — one entry per planned
-`sys_session_send` with the chosen worker in `agents` and any explicitly
-requested model as its sole `models` candidate. Use each recommendation's
-`model` as the `args.model` for that dispatch.
+Treat `claude` as shorthand for the `claude_code` worker. If the user
+names `codex`, `claude_code`, `opencode` or `agy` without a model, use
+that worker's default. Skip automatic selection and omit `args.model`
+and any unrequested effort.
+
+If they specify a model, consider only workers offering it. Apply review
+requirements to both defaults and explicit models before dispatch.
+
+## Select candidates
+
+For automatic selection and all reviews, read the catalogue once per run with
+`read_skill_file(skill_name="routing", path="references/model-capabilities.md")`.
+For model selection or review, call `sys_list_models` once per batch.
+Exclude listings with `source: "none"`.
+
+1. For automatic selection, match catalogue versions to advertised IDs on
+   `codex` (GPT) and `claude_code` (Claude). Exclude gateways and unresolved
+   aliases.
+2. For automatic selection and reviews, apply the catalogue's T0–T4
+   requirements, including tool use and long-horizon needs.
+3. **Every review** requires a different model vendor and a Software grade
+   at least as high as both the task minimum and the implementer's grade
+   (S > A > B > C), even for explicit requests.
+   Exclude unknown grades or vendors. If the implementer's model or effort
+   is unclear, check `sys_session_get_info({session_id: <conversation_id>})`
+   before selection. If no reviewer qualifies, block sign-off and ask the operator.
+4. For automatic selection, keep all models tied for the lowest qualifying
+   API price on each worker. API prices do not measure subscription usage.
+
+If model discovery fails or returns no models, choose among all eligible
+workers by subscription headroom and use the selected worker's default model.
+Preserve explicit choices and reviewer eligibility requirements.
+
+If no worker remains or discovery lists models but none qualify, report
+the blocker.
+
+## Choose and dispatch
+
+If multiple candidates remain, call `claudebar__providers` once per batch.
+Compare only when every candidate has fresh data (check `updatedAt`) from
+a single unambiguous native default login with no account override.
+Skip the comparison if any candidate lacks a reading.
+
+For each candidate, define headroom as the lowest numeric `percentLeft`
+across shared windows and windows matching its model. Prefer the candidate
+with the highest headroom.
+
+If headroom is tied or unavailable, prefer stronger catalogue grades for
+the task, then lower API price, then the first model in catalogue order.
+
+Dispatch directly with `sys_session_send`. Pass the worker as `agent` and
+the advertised model ID verbatim as `args.model`. Omit the model for
+default routes.
+
+If Omnigent rejects a model or effort override before launch, tell the user
+which override it rejected and why. Keep the worker eligible, refresh
+`sys_list_models` and retry once with a different eligible configuration
+that honors all explicit choices. If none exists or the retry fails, report
+the blocker. Never retry a failed boot.
+
+Set automatic `args.reasoning_effort` only when supported.
+
+- For reviews, use `medium` after a low-effort implementation, `high` after
+  `medium`, and `max` after `high` or above. Use `high` if implementation
+  effort is unknown. Cap review effort at the reviewer's supported maximum.
+- For other tasks, use `high` for Luna or T3–T4 and `medium` for all other
+  T0–T2 tasks.
+
+Always tell the user which worker, model and reasoning effort you selected
+for each task and briefly explain why, including any fallback. Report
+defaults as such when the exact values are unknown.

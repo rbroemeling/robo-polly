@@ -80,9 +80,9 @@ prompt: |
   `sys_os_shell("command -v claude codex opencode agy || true")`
   and treat a worker as available only if its binary resolved there. The
   fallback is weaker (a shell PATH probe cannot see auth state), so a
-  fallback-approved worker may still fail loud at dispatch — read that error,
+  fallback-approved worker may still fail to boot — read that error,
   drop the worker, and do not retry it. Readiness is the HOST's view, not each
-  dispatch's guarantee: a `true` worker can still fail at dispatch; the same
+  dispatch's guarantee: a `true` worker can still fail to boot; the same
   fail-loud rule applies. Record the available set and route
   work ONLY to available workers for the entire run. Do this in the same first
   turn you start planning (the preflight tool call counts as acting —
@@ -169,7 +169,7 @@ prompt: |
 
   Cross-review needs a reviewer from a DIFFERENT vendor than the implementer, so
   it requires at least two AVAILABLE workers (per the roster preflight). If
-  preflight leaves fewer than two workers available — or leaves only one vendor
+  preflight leaves fewer than two workers available — or leaves no vendor
   that can review a given implementer's PR — you CANNOT run independent
   cross-vendor review. Do not dispatch a reviewer that can't boot: say so
   explicitly and pull in the human at the plan gate to decide how to proceed.
