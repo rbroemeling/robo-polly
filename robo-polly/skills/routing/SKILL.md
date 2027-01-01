@@ -19,11 +19,32 @@ names `codex`, `claude_code`, `pi` or `agy` without a model, use
 that worker's default. Skip automatic selection and omit `args.model`
 and any unrequested effort.
 
-Honor explicit model IDs even outside the catalogue. Check verified,
-nonempty listings first. If discovery is inconclusive, try the user's
-exact worker and model together, or use the provider table to infer a
-worker when only the model was specified. Disclose unverified choices.
-Apply review requirements to both defaults and explicit models.
+Resolve explicit models before routing. Preserve the requested worker
+and apply review requirements to both defaults and explicit models.
+
+## Resolve explicit models
+
+Match catalogue IDs case-insensitively. Try the full ID, then the exact
+name without the provider, then a substring of the model name. Stop at
+the first level with matches. Restrict matches to any specified provider
+and version. Normalize Claude versions such as `opus 5.5` to `opus-5-5`.
+
+When matches differ only by version within one provider and family,
+choose the newest matching release by comparing numeric version components.
+For example, `opus` currently selects `anthropic/claude-opus-5-6` and
+will advance with the catalogue. Ask only if distinct families, providers
+or variants remain or release order is unclear.
+
+Use the resolved ID for ratings and routing. A verified, nonempty worker
+listing must include the requested model. Otherwise, when discovery is
+inconclusive, use the table below to infer the worker and dispatch ID
+(`sol` → `openai/gpt-6.2-sol` → `codex` with `gpt-6.2-sol`). Honor an
+explicit worker instead. Disclose assumptions.
+
+For names outside the catalogue, check verified discovery. If discovery
+is inconclusive, honor an explicit worker and exact model ID together or
+route a provider-qualified ID by the table. Never route an unresolved
+bare name through `*`. Report unresolved requests without substitution.
 
 ## Select candidates
 
@@ -33,8 +54,9 @@ For model selection or review, call `sys_list_models` once per batch.
 Exclude workers with `source: "none"` even if their listing is empty or
 unverified. A discovery error without a listing can still use the fallback.
 
-1. For automatic selection, match exact catalogue versions to each ready worker's verified, nonempty
-   listing. Exclude unresolved aliases. If discovery fails for a worker or
+1. For automatic selection, match exact catalogue versions to each ready
+   worker's verified, nonempty listing. Exclude unresolved aliases.
+   If discovery fails for a worker or
    its listing is empty or unverified, assume it offers only the catalogue
    models assigned to it by the first matching rule below. Never supplement
    a verified, nonempty listing with assumptions.
