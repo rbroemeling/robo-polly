@@ -9,29 +9,36 @@ For continuations, reuse the session ID or original worker and title. Omit
 `args.model` and `args.reasoning_effort`. Recheck reviewer eligibility before
 reusing a review session.
 
+## User overrides
+
+Use only ready workers. Honor the user's worker, model and effort choices.
+Report unavailable or incompatible choices without substitution.
+
+If the user names `codex`, `claude_code`, `opencode` or `agy` without a model,
+use that worker's default.
+Skip automatic selection and omit `args.model` and any unrequested effort.
+If they specify a model, consider only workers offering it. Apply review
+requirements to both defaults and explicit models before dispatch.
+
 ## Select candidates
 
-Read the catalogue once per run with
+For automatic selection and all reviews, read the catalogue once per run with
 `read_skill_file(skill_name="routing", path="references/model-capabilities.md")`.
-Call `sys_list_models` once per batch of new sessions, including single tasks.
-Use only ready workers and exclude listings with `source: "none"`.
+For model selection or review, call `sys_list_models` once per batch.
+Exclude listings with `source: "none"`.
 
-1. Honor explicit worker, model and effort choices. Report incompatible or
-   unavailable choices instead of substituting.
-2. For automatic selection, match catalogue versions to advertised IDs on
+1. For automatic selection, match catalogue versions to advertised IDs on
    `codex` (GPT) and `claude_code` (Claude). Exclude gateways and unresolved
-   aliases. If the user requests `opencode` or `agy` without a model, use
-   its default outside review.
-3. Classify each task independently using the catalogue's T0–T4 requirements,
-   including tool use and long-horizon needs. An explicit model overrides
-   capability requirements only outside review.
-4. **Every review** requires a different model vendor and a Software grade
+   aliases.
+2. For automatic selection and reviews, apply the catalogue's T0–T4
+   requirements, including tool use and long-horizon needs.
+3. **Every review** requires a different model vendor and a Software grade
    at least as high as both the task minimum and the implementer's grade
    (S > A > B > C), even for explicit requests.
    Exclude unknown grades or vendors. If the implementer's model is unclear,
    check its `sys_session_get_info({session_id: <conversation_id>})` before
    selection. If no reviewer qualifies, block sign-off and ask the operator.
-5. Unless the model was specified, keep each worker's cheapest qualifying
+4. For automatic selection, keep each worker's cheapest qualifying
    models by catalogue API price. Prefer stronger relevant grades at equal
    price. API prices do not measure subscription usage.
 
@@ -58,6 +65,6 @@ worker/model pair. Without valid advice, use the first remaining pair in
 catalogue order. Pass `agent` and the advertised model ID verbatim as
 `args.model` to `sys_session_send`. Omit the model for default routes.
 
-Unless the user specifies `args.reasoning_effort`, use `high` for Luna,
+For automatic effort, set `args.reasoning_effort` to `high` for Luna,
 reviews and T3–T4, `low` for other T0 tasks and `medium` otherwise.
 Omit automatic effort when support is uncertain.
