@@ -49,11 +49,10 @@ and tell the user why. Never relax reviewer eligibility requirements.
 
 ## Choose and dispatch
 
-For consequential implementation decisions or interacting invariants, prefer
-a qualified `claude_code` worker. For equally suitable workers, call
-`claudebar__providers` once per batch. Prefer the highest minimum numeric
-`percentLeft` across shared and matching model windows. Compare only fresh
-`updatedAt` data from a single unambiguous native default login per worker.
+For equally suitable workers, call `claudebar__providers` once per batch.
+Prefer the highest minimum numeric `percentLeft` across shared and matching
+model windows. Compare only fresh `updatedAt` data from a single unambiguous
+native default login per worker.
 Skip quota ranking on account overrides, missing or stale data, or tool failure.
 
 Dispatch a sole choice directly. For unresolved choices, call `sys_advise_models`
