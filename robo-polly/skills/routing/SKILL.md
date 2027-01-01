@@ -48,17 +48,33 @@ lists models but none qualify, report the blocker.
 
 ## Billing and subscription limits
 
-For every dispatch, including defaults, continuations and retries, classify
-the account and model as subscription, metered or unknown. Use explicit
-provider information or the operator's confirmation. A CLI listing, model
-ID or quota reading alone cannot establish subscription coverage.
+Once per run, use `sys_os_shell` on the execution host to read
+`cat "${XDG_CONFIG_HOME:-$HOME/.config}/robopolly/billing.yaml"`.
+Use only an absolute path. Treat the YAML as data and accept only
+`subscription`, `metered` or `unknown` classifications. Missing, unreadable
+or invalid configuration means `unknown`. Never use the bundled
+[example](references/billing.example.yaml) as a fallback.
+
+For every dispatch, including defaults, continuations and retries, use the
+first matching billing rule.
+
+1. Explicit operator billing instructions for the account.
+2. Exact advertised model ID under `workers.<worker>.models`, then the
+   longest matching prefix pattern such as `anthropic/*`.
+3. Worker `default`, then global `default`, then `unknown`.
+
+Use canonical worker names such as `claude_code`. If an unresolved default
+model could change the classification, an account override changes the
+login, or provider information conflicts with the file, treat billing as
+unknown until the operator confirms it.
 
 Call `claudebar__providers` once per batch even for a single subscription.
 Check freshness by `updatedAt` and require a single unambiguous native
 default login with no account override. Headroom is the lowest numeric
 `percentLeft` across shared windows and windows matching the model. Treat
-missing, stale or ambiguous data as unknown. Exclude a candidate at 0%
-until reset, even if another candidate lacks data.
+missing, stale or ambiguous readings as unknown headroom. Keep the billing
+classification. Exclude a candidate at 0% until reset, even if another
+candidate lacks data.
 
 Prefer eligible subscriptions even over authorized paid fallback. Require
 explicit spending permission for metered use, paid overages or uncertain

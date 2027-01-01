@@ -1,0 +1,17 @@
+# Adapt for the execution host and save as
+# ${XDG_CONFIG_HOME:-$HOME/.config}/robopolly/billing.yaml
+# Classifications only. Keep credentials out of this file.
+default: unknown
+
+workers:
+  codex:
+    default: subscription
+  claude_code:
+    default: subscription
+  opencode:
+    default: metered
+    models:
+      "anthropic/*": subscription
+      "anthropic/claude-fable-5-2": metered
+  agy:
+    default: unknown
