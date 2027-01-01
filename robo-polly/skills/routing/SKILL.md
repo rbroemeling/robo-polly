@@ -44,9 +44,8 @@ Exclude listings with `source: "none"`.
    models by catalogue API price. Prefer stronger relevant grades at equal
    price. API prices do not measure subscription usage.
 
-If discovery fails or returns no IDs, an unpinned T0–T1 task outside review
-may use an eligible `codex` or `claude_code` worker without overrides.
-Disclose this fallback. Otherwise stop and report any lack of candidates.
+If model discovery is unavailable, use the selected worker's default model
+and tell the user why. Never relax reviewer eligibility requirements.
 
 ## Choose and dispatch
 
