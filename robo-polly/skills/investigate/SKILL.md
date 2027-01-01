@@ -12,8 +12,8 @@ repository-specific technical question.
 ## Procedure
 1. Decompose the question into one or more bounded investigation tasks. Prefer
    two independent lenses for ambiguous or high-stakes questions.
-2. Dispatch each task to `claude_code`, `codex`, `opencode`, or `agy`:
-   `sys_session_send(agent="claude_code"|"codex"|"opencode"|"agy",
+2. Dispatch each task to `claude_code`, `codex`, `pi`, or `agy`:
+   `sys_session_send(agent="claude_code"|"codex"|"pi"|"agy",
    title="explore-<task_slug>", args={purpose: "explore", input: "<question +
    exact scope + evidence requested>"})`. Use a task-based title such as
    `explore-ci-flake`, never the raw vendor name. Use `purpose: "search"` only
