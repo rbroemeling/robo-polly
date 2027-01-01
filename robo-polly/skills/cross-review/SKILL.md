@@ -28,10 +28,10 @@ anyone needs to read through.
    `grep -c 'def test_'` as a pytest count: it counts functions, not collected
    cases, and misses parametrized case expansion.
 3. Dispatch a DIFFERENT-vendor sub-agent as reviewer: use `routing` to pick a worker
-   whose model vendor differs from the implementer's. For `pi`, verify the
-   gateway model's vendor before dispatch.
+   whose vendor differs from the implementer's — `claude_code`, `codex`,
+   `pi`, or `agy` (e.g. Claude built it → `codex` / `pi` / `agy`).
    Use a task-based title such as `review-auth-refactor`, never the raw vendor name:
-   `sys_session_send(agent="claude_code"|"codex"|"agy"|"pi", title="review-<task_slug>",
+   `sys_session_send(agent="claude_code"|"codex"|"pi"|"agy", title="review-<task_slug>",
    args={purpose: "review", input: "Read the diff at <absolute shared diff path>
    (base <base-sha>, head <head-sha>). <The acceptance contract>.
    Review ONLY against the contract. Report blocking / non-blocking /
