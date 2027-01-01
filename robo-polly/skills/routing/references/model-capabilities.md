@@ -22,9 +22,8 @@ RoboPolly's initial estimates.
 Prime Radiant grades each capability independently from S (highest) through
 A, B and C. An asterisk marks provisional evidence. A dash means no published
 grade. The overall index in parentheses is relative to the active cohort and
-can shift between snapshots.
-Effort records the setting used for grading. Results at other settings
-may differ.
+can shift between snapshots. Effort records the setting used for grading.
+Results at other settings may differ.
 
 API prices are USD per million tokens, blended as `(3 × input + output) / 4`.
 DeepInfra is metered. Its [model index](https://api.deepinfra.com/v1/models)
