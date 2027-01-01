@@ -63,10 +63,9 @@ anyone needs to read through.
 ## Notes
 - Cross-review requires a reviewer from a DIFFERENT vendor than the implementer,
   so it needs at least two AVAILABLE workers (per polly's roster preflight). If
-  only one worker
-  is available on the machine, you CANNOT run independent cross-vendor review:
-  don't dispatch a reviewer that can't boot, say so explicitly, and pull in the
-  human at the plan gate.
+  only one worker is available on the machine, you CANNOT run independent
+  cross-vendor review: don't dispatch a reviewer that can't boot, say so
+  explicitly, and pull in the human at the plan gate.
 - Give the reviewer ONLY the diff snapshot + contract — never the implementer's
   transcript or worktree. The cross-vendor independence is the whole point.
 - Review is a coding sub-agent (`claude_code`/`codex`/`opencode`/`agy`) dispatched with
