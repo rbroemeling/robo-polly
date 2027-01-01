@@ -26,9 +26,6 @@ can shift between snapshots. Effort records the setting used for grading.
 Results at other settings may differ.
 
 API prices are USD per million tokens, blended as `(3 × input + output) / 4`.
-DeepInfra is metered. Its [model index](https://api.deepinfra.com/v1/models)
-supplies the full DeepSeek and Kimi IDs and [prices](https://deepinfra.com/pricing).
-Kimi's $3.80 includes a 5% discount on the regular $4 blended rate.
 Subscription allowances, model-specific limits and the account's billing
 method are separate from these prices.
 
